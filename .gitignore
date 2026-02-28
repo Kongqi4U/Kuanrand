@@ -26,5 +26,6 @@ Thumbs.db
 *.tmp
 
 # Optional research assets
-paper/
-
+paper/*
+!paper/selected/
+!paper/selected/**
