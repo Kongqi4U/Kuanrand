@@ -1,0 +1,662 @@
+=== D2Co ===
+-- page 1 --
+Uncovering User Interest from Biased and Noised Watch Time
+in Video Recommendation
+HaiyuanZhao LeiZhang JunXu?
+SchoolofInformation,Renmin GaolingSchoolofArtificial GaolingSchoolofArtificial
+UniversityofChina Intelligence,RenminUniversityof Intelligence,RenminUniversityof
+haiyuanzhao@ruc.edu.cn China China
+zhanglei1010@ruc.edu.cn junxu@ruc.edu.cn
+GuohaoCai ZhenhuaDong Ji-RongWen
+Noah?sArkLab,Huawei Noah?sArkLab,Huawei GaolingSchoolofArtificial
+caiguohao1@huawei.com dongzhenhua@huawei.com Intelligence,RenminUniversityof
+China
+jrwen@ruc.edu.cn
+ABSTRACT CCSCONCEPTS
+Inthevideorecommendation,watchtimeiscommonlyadopted ?Informationsystems?Recommendersystems.
+asanindicatorofuserinterest.However,watchtimeisnotonly
+influencedbythematchingofusers?interestsbutalsobyother KEYWORDS
+factors,suchasdurationbiasandnoisywatching.Durationbias videorecommendation,durationbias,noisywatching
+referstothetendencyforuserstospendmoretimeonvideoswith
+longerdurations,regardlessoftheiractualinterestlevel.Noisy ACMReferenceFormat:
+HaiyuanZhao,LeiZhang,JunXu,GuohaoCai,ZhenhuaDong,andJi-Rong
+watching,ontheotherhand,describesuserstakingtimetodeter-
+Wen.2023.UncoveringUserInterestfromBiasedandNoisedWatchTime
+minewhethertheylikeavideoornot,whichcanresultinusers
+inVideoRecommendation.InSeventeenthACMConferenceonRecommender
+spendingtimewatchingvideostheydonotlike.Consequently,the Systems(RecSys?23),September18?22,2023,Singapore,Singapore.ACM,New
+existenceofdurationbiasandnoisywatchingmakewatchtimean York,NY,USA,12pages.https://doi.org/10.1145/3604915.3608797
+inadequatelabelforindicatinguserinterest.Furthermore,current
+methodsprimarilyaddressdurationbiasandignoretheimpactof 1 INTRODUCTION
+noisywatching,whichmaylimittheireffectivenessinuncovering
+Therisingofvideocontentplatformshasattractedbillionsofusers
+userinterestfromwatchtime.Inthisstudy,wefirstanalyzethe
+andbecomemorefrequentinthedailyuseofusersnowadays[7,
+generationmechanismofusers?watchtimefromaunifiedcausal
+8,16,17].Inordertobettersatisfytheinfor
+-- page 2 --
+RecSys?23,September18?22,2023,Singapore,Singapore HaiyuanZhaoetal.
+V V
+1 3
+V V
+2 3
+V V 3 3
+(a)DurationBias (b)NoisyWatching
+Figure1:Theillustrationofdurationbiasandnoisywatching.
+(a)theuserwatchesdifferentvideos.(b)theuserwatchesthe
+samevideo.
+100
+75
+50
+25
+0
+0 100 200
+Duration(s)
+)s(emit
+hctaW
+8
+6
+4
+0 100 200
+Duration(s)
+(a)Meanwatchtimeforvideosofinter-
+est
+)s(emit
+hctaW
+watching,wefirstregardrecordswithnegativebehaviorfeedback
+likehateasnotengagingtotheuser.Then,wecalculatethemean
+watchtimeonthissubset.AsshowninFig.2(b),themeanwatch
+timeofvideosthatusersaren?tinterestedinisnotzero,verifying
+theexistenceofnoisywatching.Meanwhile,wecanfindthatthe
+curveinFig.2(b)increasesasthedurationgrows.Thisisbecause
+longervideosusuallyhaverichervideocontentoramoreprolonged
+beginning,whichmakesusersspendmoretimeperceivingtheir
+levelofinterest.
+Despitethehazards,durationbiasandnoisywatchingaremuch
+lessexploredascomparedtomanyotherbiasesinrecommender
+systemresearch.Oneheuristicwaytoaddressdurationbiasisto
+dividethewatchtimebythevideoduration,calledPlayComplete
+Rate(PCR).However,itisworthnotingthatthetrendbetween
+watch time and duration is not a simple linear relationship ac-
+cordingtoFig.2.Therefore,simplydividingbydurationcannot
+eliminatethedurationbias.Tobetteraddressdurationbias,Zhan
+etal.[35]proposedtotransformnormalwatchtimepredictioninto
+duration-groupedwatchtimequantiletomitigatethenegativeef-
+fectsofdurationbias.Zhengetal.[39]proposedstandardizingthe
+watchtimeaccordingtodifferentvideodurationandleveragingthe
+standardizedscoreasthesupervisionsignaltotrainandevaluate
+thevideorecommendationmodel.Althougheffective,therestill
+hasmuchspaceforimprovement:(i)currentstudiesonlyfocuson
+addressingthedurationbiaswhileoverlookingthenoisywatching,
+(b) Meanwatchtimeforvideosnotof whichmakestheirpredicteduserinterestsignalsstillinaccurate;
+interest (ii)Existingapproaches(e.g.,[35]and[39])relyonunderlyingas-
+sumptions(wewilldiscussthisinsection3.3)aboutthedistribution
+Figure2:Theevidenceofth
+-- page 3 --
+UncoveringUserInterestfromBiasedandNoisedWatchTime
+inVideoRecommendation RecSys?23,September18?22,2023,Singapore,Singapore
+(2) WeproposeD2Co,amethodformitigatingboththeduration fromthedisagreementofdifferentmodels.Gaoetal.[10]proposed
+biasandnoisywatching.D2Cocanobtainuserinterestfrom aself-guidedlearningframeworktocollectmemorizedinteractions
+watchtimeanddoesnotrelyonthecriticalassumptionofuser attheearlystageofthetraining.However,theabovestudiesaim
+interestdistribution. todevelopagenericapproachwithoutspecificallyanalyzingthe
+(3) Weconductedofflineexperimentsontwopublicvideorecom- noiseinthevideorecommendationscenario.
+mendationdatasetsandanonlineA/Btestontherealvideo
+product.Experimentalresultsverifiedtheeffectivenessofthe 3 PROBLEMSTATEMENTS
+proposedmodelandtheoreticalconclusions.
+3.1 ProblemFormulization
+Theproblemofvideorecommendationcanbedescribedasfollows.
+2 RELATEDWORKS Givenauser?andarecalledvideo? withduration?,eachuser-
+VideoRecommendationWiththerapidgrowthofvideocontent, videopair (?,?) isdescribedbyan?-dimensionalfeaturevector
+personalizedrecommendationiswidelyusedtoprovidevideosof x = ?(?,?) ? R?. The interest of? in? can be represented by
+interesttousersinvideoapplications.Thekeychallengeforvideo anunobservedvariable?.Withoutlossofgenerality,weassume
+recommendationistomineuserinterestfromvarioussignals[23]. that? ? {0,1}isabinaryvariable,whichissampledfromlatent
+Inaclassicrecommendationscenario,Click-Through-Rate(CTR)is BernoullidistributionPr(?=1|x).Theusers?watchingbehavior
+aneffectivemetricformeasuringuserinterest[6,12,19,22].How- onvideoscanberecordedasthelogdata D = {(x? ,? ? ,? ?)} ? ? =1 ,
+ever,sincethevideorecommendationscenarioadoptsastreaming wherex? ,? ? ,? ? respectivelydenotethe?-thuser-videopair?sfeature
+playpattern,clicksarenolongerareliableindicatorofuserinterest. vector,user?swatchtimeonthisvideo,andthedurationofthis
+Instead,users?watchtimeiscommonlyusedasasubstituteindi- video(e.g.,inseconds)
+catorofuserengagement[7,24,32,33].Forins
+-- page 4 --
+RecSys?23,September18?22,2023,Singapore,Singapore HaiyuanZhaoetal.
+Theorem1(Errorofwatchtime). foragiven(?,?),theerror
+?
+D
+X ?Feature of (u,v)
+b
+it
+e
+y
+tw
+?
+e
+?
+e
+i
+n
+s:
+scaledwatchtime ?max anditsunobservedinterestprobabil-
+D ?Duration x
+W R ? ? U W s a e t r c i h n t t e im re e st (cid:12) (cid:12) (cid:12) (cid:12)? ? max ??? x (cid:12) (cid:12) (cid:12) (cid:12) = (cid:12) (cid:12) (cid:12) (cid:12) (cid:12) ? ? + ? ? m ? ax max ?? x + ? ? m ? ? ax (1??? x ) (cid:12) (cid:12) (cid:12) (cid:12) (cid:12)
+X R W
+? ? max?? ? + ?? + ? ? ? (1??? ).
+?max x ?max x
+(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32) (cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)
+(cid:124) (cid:123)(cid:122) (cid:125) (cid:124)(cid:123)(cid:122)(cid:125)
+Figure3:Causalgraphofusers?watchtimeinvideorecom-
+errorofdurationbias errorofnoisywatching
+mendation.Thegraynodedenotestheunobservedvariable
+TheproofoftheTheoremisapparentbasedonEq.(4).Asillus-
+R.Theredarrowdenotestheeffectthattherecommendation
+tratedinTheorem1,theupperboundofwatchtime?serrorcanbe
+modelneedstoestimate.
+dividedasthelinearcombinationoftheerrorcausedbyduration
+biasandtheerrorcausedbynoisywatching.Thetotalerrorof
+andnoisywatching.Therefore,directlyfittingwatchtime? will watchtimecanbefurtherreducedwhenbothtwoerrorsarere-
+resultinanerroneousvideorecommendationmodel. duced.Thiserroranalysisprovedtheneedtodevelopanapproach
+Accordingtothiscausalgraph,wecanformulatetheexpected toaddressbothdurationbiasandnoisywatching.
+watchtimeforagivenuser-videopairasfollows:
+3.3 AnalysisofExistingMethods
+??
+E(? |x)= ?Pr(? =? |x) Methodshavebeenproposedtoaddresstheissuebroughtbythe
+? durationbias,includingPlayCompleteRate,WatchTimeGain[39]
+andDuration-DeconfoundedQuantile-basedMethod[35].How-
+= ?? ?(cid:169) ?? ?? Pr(? =? |?,?)Pr(? |x)Pr(? |x)(cid:170) ever,thenoisywatchingisusuallyoverlookedinthesemethods.
+(cid:173) (cid:174)
+? ? ??{0,1} Moreover,thesemethodsuncoverusers?trueinterestswithsome
+(cid:171) (cid:172) criticalassumptionsontheuserinte
+-- page 5 --
+UncoveringUserInterestfromBiasedandNoisedWatchTime
+inVideoRecommendation RecSys?23,September18?22,2023,Singapore,Singapore
+currentsample,WTGisamethodthataimstogetarelativescore interestedin,whichiscontrolledbynoisywatching.Theweight
+amongeachdurationgroup,thusfurtherreducingtheinfluence ofeachcomponentistheuserinterestprobabilityPr(?=1|x)and
+ofdurationbias.However,itcanbeshownthatWTGcanuncover Pr(?=0|x).
+userinterestfromwatchtimeifandonlyifthedistributionofuser Touncoveruserinterestfromthewatchtime,weneedtoesti-
+interestateachdurationhasthesameexpectationandstandard matetheparametersofthelatentdistributions.Here,weassume
+deviation.ThedetailedanalysiscanbefoundinAppendixA.2. thatPr(? = ? | ?,? = 1) andPr(? = ? | ?,? = 0) aretwo
+Infact,itisunreasonabletoassumethateverydurationgroup latentGaussiandistributions,whichisawildassumption.Thenthe
+hasaconsistentuserinterestdistribution.AsillustratedinFig3, GaussianMixtureModel(GMM)canbeutilizedforestimatingthe
+bothuserinterest?andvideoduration? aredeterminedbythe parametersoflatentmixtureGaussiandistribution.However,Eq.(8)
+featureof(?,?).Therefore,thedistributionof?andthedistribution liesontheindividuallevel,whichmeanswedon?thaveenough
+of?arestillcorrelated,whichviolatestheassumptionofWTG. samplestoestimatetheparametersofGMMforeachindividual.To
+thisend,wetransformtheindividual-levelGMMequivalentlyto
+3.3.3 Duration-DeconfoundedQuantile-basedMethod. Duration- thedurationlevel:
+DeconfoundedQuantile-basedMethod(D2Q)[35]isanotherstate-
+??
+of-the-artmethodforalleviatingdurationbias.UnlikeWTG,D2Q Pr(? =? |?)= Pr(x|?)Pr(? =? |?,x)
+transformstheoriginalwatchtimeintothequantilescoreineach x
+??
+equal-frequencydurationbin.Foragiven(?,?),itsD2Qlabelis = Pr(x)Pr(? =? |x)
+formulatedas: x?X?
+? D2Q = |D|??? ?(?) , (7)
+x |D| = ?? Pr(x)(cid:169) ?? Pr(? |x)Pr(? =? |?,?)(cid:170)
+(cid:173) (cid:174)
+where|D|isthetotalnumberofsamplesinthewholedataset,?
+x?X? ??{0,1}
+isthenumberofequal-frequencydurationbins,? ?(?) : R ? (cid:171) (cid:172)
+c { u 1,
+-- page 6 --
+RecSys?23,September18?22,2023,Singapore,Singapore HaiyuanZhaoetal.
+Duration=20s Duration=30s Duration=40s Duration=50s Duration<50s
+0.3 0.3 0.3
+0.3 0.20
+0.2 0.2 0.2 0.15 0.2
+0.1 0.1 0.1 0.10 0.1
+0.05
+0.0 0 10 20 0.0 0 10 20 30 0.0 0 20 40 0.00 0 20 40 0.0 0 20 40
+Watch time(s) Watch time(s) Watch time(s) Watch time(s) Watch time(s)
+(a)Watchtimedist.ofdifferentdurationvalue (b)Watchtimedist.ofdurationrange
+Figure4:ThedistributionofwatchtimeinadifferentsubsetofKuaiRand.
+D2Co(A): Algorithm1:ThepipelineofD2Co
+? x D2Co(A) (?,? (cid:101)? +,? (cid:101)? ?)= ? ? + ? ? ? (cid:101) ? ? ? ? . (11) Input:UserinteractionsD ={(x? ,? ? ,? ?)} ? ? =1 ,moving
+(cid:101)? (cid:101)? averagewindowssize?,sensitivitycontrolterm?
+If we estimate both the bias term and noise term accurately,
+1
+W+?{},W? ?{},R ?{};
+Eq.(11)undoubtedlyequalsuserinterest.Asshowninthefollowing
+theorem: 2
+for? ?{?
+min
+,???,?max}do
+3 D? ={(x? ,? ? ,? ?) | (x? ,? ? ,? ?) ?D?(? ? =?)};
+Theorem2(Unbiasedness). Given(?,?),? x D2Co(A) isunbiased 4 W+[?],W?[?] ?GMM(D?,components=2);
+ifthebiasandnoisetermsareaccuratelyestimated: 5 end
+?D2Co(A) (?,?+,??)???, if?+=?+??? =??. 6 W(cid:101) +?Moving_Average(W+,?)(Eq.(10));
+Ont x hebasisofE (cid:101) q ? .( (cid:101) 4) ? ,thepr x oofof (cid:101) th ? isthe ? orem (cid:101)? isapp ? arent. 7 W(cid:101) ? ?Moving_Average(W?,?)(Eq.(10));
+However,wecanhardlyaccuratelyestimatethebiasandnoise 8 for(x? ,? ? ,? ?) ?Ddo
+terminpractice.Oncetheestimationerroroccurs,thentheabove 9
+R[?] ??
+x
+D2Co(S)
+(?
+?
+,W(cid:101) +[? ?],W(cid:101) ?[? ?],?)(Eq.(12));
+theorem will not hold. To this end, we analyzed the parameter 10 end
+sensitivityof?D2Co(A) towards?+and?? respectively,whichis 11 return R
+x (cid:101)? (cid:101)?
+givenbythefollowingtheorem:
+Theorem3(ParameterSensitivity). Foragivendisturbance
+(i.e.,estimationerror)? ? (cid:101)? + and? ? (cid:101)? ? ofthepredictvalueof? (cid:101)? + and
+? (cid:101)? ?,if? ? [? (cid:101)? ?,? (cid:101)? +],thesensitivityof? x D2Co to? (cid:101)? +and? (ci
+=== CQE ===
+-- page 1 --
+Conditional Quantile Estimation for Uncertain Watch Time in
+Short-Video Recommendation
+ChengzhiLin ShuchangLiu
+KuaishouTechnology KuaishouTechnology
+Beijing,China Beijing,China
+1132559107@qq.com liushuchang@kuaishou.com
+ChuyuanWang YongqiLiu
+KuaishouTechnology KuaishouTechnology
+Beijing,China Beijing,China
+wangchuyuan@kuaishou.com liuyongqi@kuaishou.com
+Abstract titlefromyourrightsconfirmationemai(Conferenceacronym?XX).ACM,
+Accuratelypredictingwatchtimeiscrucialforoptimizingrecom- NewYork,NY,USA,11pages.https://doi.org/XXXXXXX.XXXXXXX
+mendationsanduserexperienceinshortvideoplatforms.However,
+existing methods that estimate a single average watch time of- 1 Introduction
+tenfailtocapturetheinherentuncertaintyinuserengagement Therapidgrowthofonlinevideoplatformshasrevolutionizedthe
+patterns.Inthispaper,weproposeConditionalQuantileEstima-
+wayusersconsumedigitalcontent,andshortvideosareemerging
+tion(CQE)tomodeltheentireconditionaldistributionofwatch
+asoneofthemostpopularformats.Recommendersystemsplaya
+time.Usingquantileregression,CQEcharacterizesthecomplex
+crucialroleintheseplatformsbyprovidingpersonalizedcontent
+watch-timedistributionforeachuser-videopair,providingaflexi-
+recommendationstoenhanceuserengagementandsatisfaction
+bleandcomprehensiveapproachtounderstandinguserbehavior.
+[6,11,13,14,19,25,26,30,36].Unliketraditionalrecommenda-
+Wefurtherdesignmultiplestrategiestocombinethequantileesti-
+tionproblems(e.g.,e-commerceandnewsrecommendation),akey
+mates,adaptingtodifferentrecommendationscenariosanduser
+metricformeasuringuserinterestandengagementinshortvideo
+preferences.ExtensiveofflineexperimentsandonlineA/Btests
+recommendationiswatchtime,whichcomprehensivelyreflects
+demonstratethesuperiorityofCQEinwatch-timepredictionand
+users?preferencesandinvolvement.Therefore,accuratelypredict-
+user engagement modeling. Specifically, deploying CQE online
+ingwatchtimeisvitalforoptimizingrecommendationstrategies
+onalarge-scaleplatformwithhundredsofmillionsofdailyac-
+andimprovinguserex
+-- page 2 --
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Trovatoetal.
+3
+2
+1
+0
+0.0 0.2 0.4 0.6 0.8 1.0
+Watch Time
+ytisneD
+1.0
+(u1, v1)
+(u1, v2)
+(u2, v1) 0.8
+(u2, v2)
+0.6
+0.4
+0.2
+0.0
+0.0 0.2 0.4 0.6 0.8 1.0
+Cumulative Probability
+(a) Conditional Watch Time Distribution
+emiT
+hctaW
+1.0
+Prefer when:
+High video novelty or 0.8
+High user churn risk
+Low Quantile High Quantile 0.6
+0.1 0.9
+Quantile Range 0.4
+Prefer when:
+1st Candidate Video Low video novelty or 0.2
+2nd Candidate Video Low user churn risk
+20% Quantile
+0.0
+0.0 0.2 0.4 0.6 0.8 1.0
+Cumulative Probability
+(b) Conservative Estimation (c) Dynamic Quantile Combination
+emiT
+hctaW
+Expectation
+(d) Expectation Estimation
+Figure1:Illustrationoftheconditionalwatchtimedistributionandsomepersonalizedrecommendationstrategies.(a)Condi-
+tionalwatchtimedistributionspredictedbyourCQEmodelfordifferentuser-videopairs,showcasingtheheterogeneityand
+complexityofuserengagementpatterns.(b)Conservativeestimationstrategyprioritizingusersatisfactionbyselectingvideos
+withhigherlowerquantileswhentheexpectedwatchtimesaresimilar.(c)Dynamicquantilecombinationstrategyadapting
+touserchurnriskorvideonovelty,employinglowerquantilesforhigh-churn-riskusersorunfamiliarvideos,andhigher
+quantilesforlow-churn-riskusersorfamiliarvideos.(d)Expectationestimationstrategyprovidingaglobaloptimization
+perspectivebyconsideringtheentirewatchtimedistribution.Wenormalizewatchtimebylimitingittoamaximumof300
+secondsandscalingitasmin(watchtime,300)/300.
+significantdiversityintheirshapes,peakpositions,anddispersion (IQRin [0.5,1.0])withpoorerperformance(UAUC:0.536,MAE:
+levels. This heterogeneity reflects the intrinsic uncertainty and 0.305).Thisdata-drivenevidencefromproductionenvironments
+variability in user preferences and engagement across different stronglysupportstheneedforourconditionalquantileapproach
+contexts. thatadaptstovaryingdegreesofpredictionuncertainty.
+Capturingtheconditionaldistributionofwatchtimeisessen- Tothisend,wesummarizeourkeycontributionsinthispaper
+tial
+-- page 3 --
+ConditionalQuantileEstimationforUncertainWatchTimeinShort-VideoRecommendation Conferenceacronym?XX,June03?05,2018,Woodstock,NY
+...
+Watch Time
+user
+video
+context
+Cumulative Probability
+Figure2:IllustrationoftheproposedConditionalQuantileEstimation(CQE)modelanditstrainingloss.Left:TheCQEmodel
+architecture,whichtakesuser,video,andcontextfeaturesasinputandoutputsmultiplequantileestimatesofwatchtime.
+Right:Thepinballlossfunctionusedfortrainingthemodel,showingitsasymmetricnaturefordifferentquantilelevels(?),
+allowingthemodeltolearnrobustquantileestimatesacrosstheentiredistribution.
+(WLR)techniquetopredictwatchtime.D2Q[31]mitigatesthe regressionintoneuralnetworks,offeringmeanstoforecastcondi-
+durationbiasthroughtheimplementationofbackdooradjustments tionalquantilesinnonlinearandhigh-dimensionalsettings.QRF
+andmodelingthewatch-timequantileunderdifferentduration [15] further deploys quantile regression within random forests,
+groups.D2Co[34]usesamodelthatcorrectsbothdurationbias furtherexemplifyingitsadaptabilityandtheenhancementofpre-
+andnoisywatching,providingamoreaccuratemeasureofuser dictivecapabilitiesacrossdiversemodels.
+interest.DVR[35]introducesanewmetriccalledWTG(Watch Thesolutionpresentedinthispaperintendstointegratethe
+TimeGain)andusesadversariallearningtolearnunbiaseduser principlesofquantileregressionintothedomainofvideorecom-
+preferences. mendationsystems.Byadaptingthisapproachtoaccountforthe
+Unlikeexistingbucket-basedapproachesthatdiscretizewatch uncertaintyandvariabilityinwatchtime,weproposeanovelap-
+timeandfocussolelyonpredictingconditionalexpectations(e.g., plicationthatenhancesthepredictiveperformanceofrecommen-
+TPM[12],CRAED[22]),ourCQEmethodemploysquantileregres- dationsystems.Thisadvancementpromotesamorenuancedun-
+siontomodelthecompletecontinuousdistribution.Thispreserves derstandingofuserengagement,drivingtowardmorepersonalized
+fine-graineddistributionalinformationandcapturescomplexpat- andsatisfactoryuserexperiences.
+terns,especiallyinskewedscenarioswh
+-- page 4 --
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Trovatoetal.
+3.2 ConditionalQuantileEstimationModel Algorithm1:ConditionalQuantileEstimation(CQE)
+Tocapturethefulldistributionofwatchtime,weproposeaCondi- FunctionTrain(?,?,?):
+tionalQuantileEstimation(CQE)model.Asshownintheleftpart Input:Trainingdata? ={(x? ,? ?)},numberof
+ofFigure2,thisapproachallowsustoestimatemultiplequantiles quantiles?,learningrate?
+ofthewatchtimedistributionsimultaneously,providingamore Output:TrainedCQEmodel?
+comprehensiveviewofpotentialuserengagement. Initializemodelparameters?;
+? ? L = et ? { ? ? + 1 1 , . ? 2 O , u .. r .,? C ? Q } E be m a o s d e e t l o a f im ? s p t r o ed e e s fi t n im ed at q e u t a h n e til c e o l r e r v e e s l p s, o w nd h i e n r g e f D o e r fi e n a e ch qu e a p n o t c i h le d l o evels? 1 ,...,? ?;
+watchtimevalues{? ?
+1
+,? ?
+2
+,...,? ?? }foreachquantilelevel,giventhe foreachmini-batch? ??do
+inputfeaturesx: Computequantileestimates
+{?
+?
+1
+,...,?
+??
+}=?(x;?);
+{? ?
+1
+,? ?
+2
+,...,? ?? }=?(x;?), (2) C
+U
+o
+p
+m
+da
+p
+t
+u
+e
+t
+?
+e
+?
+loss
+?
+?
+?
+?
+?
+?
+?
+u
+?
+s
+?
+in
+?
+g
+;
+Eq.5;
+where?(?)isaneuralnetworkparameterizedby?.Toensurethe
+end
+monotonicityofquantileestimates,weimplementthefollowing
+end
+architecture:
+return?
+h=?(x;? ?), FunctionInfer(?,x,?):
+d=ReLU(?(h;? ?)), Input:TrainedCQEmodel?,featurevectorx,
+? (3)
+inferencestrategy?
+? ?? = ??
+?=1
+? ? , for? =1,...,?. O
+Co
+u
+m
+tp
+p
+u
+u
+t
+t
+:
+e
+P
+q
+r
+u
+e
+a
+d
+n
+ic
+t
+t
+i
+e
+le
+d
+e
+w
+st
+a
+im
+tch
+at
+t
+e
+i
+s
+m
+{
+e
+? ?
+??
+1 ,...,? ?? }=?(x);
+Here, ?(?) and?(?) are neural network components, h is an
+A
+re
+p
+t
+p
+u
+l
+r
+y
+n
+in
+??
+ferencestrategy?to{? ?
+1
+,...,? ?? }toget??;
+intermediatehiddenrepresentation,anddisavectorofnonnegative
+elements. The final quantile estimates? ?? are obtained through
+cumulativesummation,naturallyenforcingtheorderingconstraint (1) Asymmetry:When? ?0.5,thelossisasymmetricaroundthe
+? ? 1 ?? ? 2 ?...?? ?? . samplevalue?,withthedegreeofasymmetrydetermined
+This formulation allows our model to capture complex
+-- page 5 --
+ConditionalQuantileEstimationforUncertainWatchTimeinShort-VideoRecommendation Conferenceacronym?XX,June03?05,2018,Woodstock,NY
+focusesonthelowerquantilesofthewatchtimedistributionto ? ??+1 )/2(? +1).Forthetwoendpoints,weassume? 0 =? ? 1 and? 1 =
+ensureasatisfactoryuserexperience. ? ?? .Then,wecanapproximatetheoverallwatch-timeexpectation
+AsillustratedinFigure1(b),whentheexpectedwatchtimes as:
+aresimilar,weprioritizeusersatisfactionbyselectingvideoswith
+higherlowerquantiles.Thisstrategyhelpsmitigatetherisksof 1
+userdisengagement.
+??CDE =
+2(? +1)
+[(? ?
+1
++? ?
+1
+)+(? ?
+1
++? ?
+2
+)+(? ?
+2
++? ?
+3
+)...
+sys
+F
+te
+o
+m
+rm
+,w
+al
+e
+ly
+s
+,
+e
+w
+le
+i
+c
+t
+t
+h
+a
+e
+l
+x
+ow
+ist
+e
+i
+r
+n
+q
+g
+u
+e
+a
+x
+n
+p
+ti
+e
+le
+ct
+?
+ation
+(e.
+e
+g
+s
+.
+t
+?
+imati
+=
+on
+0.2
+in
+5)
+o
+a
+u
+n
+r
+d
+o
+u
+n
+se
+lin
+it
+e
+s
++(? ???2 +? ???1 )+(? ???1 +? ?? )+(? ?? +? ?? )]
+(8)
+correspondingwatchtimepredictio lo n w : low =
+?
+1
++1
+?? ? ? ?? +
+2
+? ?
+(
+1
+?
++
++
+? ?
+1
+?
+)
+.
+?=1
+??CSE =? ?
+low
+. (6)
+Theoretically,thisexpectationgivesthemostaccurateprediction
+Thisstrategyhelpsmitigatetheriskofuserdisappointmentdue ingeneralanditwouldachievetheoptimalpredictionwhen? ?
+tooverlyoptimisticrecommendations,astheactualwatchtimeis ?.Empirically,wewillverifyitssuperioritywithourexperimental
+likelytoexceedthisconservativeestimate. analysisinsection4.3.Yet,weremindreadersthatthisstrategymay
+notbewell-suitedforscenarioswhereusersarenottolerantofbad
+3.4.2 DynamicQuantileCombination. Toadapttovaryinguser
+recommendationsortherecommendersystemrequiresdynamic
+preferencesandcontentcharacteristics,weproposeaDynamic
+controls.
+QuantileCombination(DQC)strategy.Thisapproachcombines
+Eachoftheseinferencestrategiesoffersuniquebenefits,allowing
+predictionsfromdifferentquantilesbasedoncontextualfactors.
+therecommendationsystemtoadapttodifferentobjectivesand
+AsshowninFigure1(c),theDQCstrategyadaptsthechoice
+usercontexts.UsingtherichinformationprovidedbyourCQE
+ofquantilesbasedontheuser?schurnriskorvideonovelty.Itas-
+model,wecanmakemoreinformedandflexiblerecom
+-- page 6 --
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Trovatoetal.
+Table1:ConservativeEstimation?senhancementsinactive Table3:PredictionperformanceacrossdifferentIQRranges
+daysandactiveusers.Aboldfacemeansastatisticallysignif- inonlineenvironment
+icantresult(p-value<5%).
+IQRRange UAUC MAE SampleRatio
+Activedays ActiveUsers [0.0,0.1] 0.721 0.105 0.077
++0.033% +0.031% [0.1,0.2] 0.693 0.148 0.226
+[0.2,0.4] 0.631 0.197 0.543
+[0.4,0.5] 0.573 0.266 0.134
+Table2:ComparisonbetweenCQEStrategiesandbaseline [0.5,1.0] 0.536 0.305 0.020
+online.Aboldfacemeansastatisticallysignificantresult(p-
+value<5%).
+Table4:Predictionperformanceacrossuseractivitylevelsin
+onlineenvironment
+Strategy WatchTime PlayCount
+ConservativeEstimation +0.008% +0.346% UserActivityLevel IQR UAUC MAE
+DynamicQuantileCombination +0.106% +0.177% LowActivity 0.289 0.620 0.200
+ConditionalExpectation +0.165% -0.088% MediumActivity 0.274 0.634 0.195
+HighActivity 0.273 0.643 0.193
+(1) Average Watch Time per User: This core metric directly
+measuresuserengagementbyquantifyingtheaveragetime ? CSEprovidesabalancedapproach,improvingallmetricsandpar-
+usersspendwatchingrecommendedvideos. ticularlyexcellingatencouragingbroaderplatforminteraction
+(2) TotalPlayCount:Thismetricaccountsforthecumulative anduserretention.
+numberofvideoplaysacrossallusers,reflectingthefrequency ? DQCoffersamiddleground,improvingbothdepthandbreadth
+ofuserinteractionswiththerecommendedcontent. ofengagementwhileenhancingcontentdiversity.
+(3) ActiveDaysperUser:Thismetricmeasuresthenumberof ? CDEexcelsatdeepeninguserengagementwithindividualcon-
+daysusersengagewiththeplatform,indicatinguserretention. tentpieces.
+(4) Active Users per Day: This metric represents the number
+Thechoicebetweenthesestrategieswoulddependonspecific
+ofuniqueuserswhointeractwiththeplatform,reflectingthe
+platformgoals,suchasprioritizingdeepengagement,broadinterac-
+system?sabilitytomaintainandgrowitsuserbase.
+tion,userretention,orcontentdiversity.Moreover,thesestrategies
+couldpotentially

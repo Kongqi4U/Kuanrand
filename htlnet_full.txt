@@ -1,0 +1,762 @@
+-- page 1 --
+Touch the Core: Exploring Task Dependence Among Hybrid
+Targets for Recommendation
+XingTang? YangQiao? FuyuanLyu??
+FiT,Tencent FiT,Tencent McGillUniversity&MILA
+Shenzhen,China Shenzhen,China Montreal,Canada
+xing.tang@hotmail.com sunnyqiao@tencent.com fuyuan.lyu@mail.mcgill.ca
+DugangLiu? XiuqiangHe?
+GuangdongLaboratoryofArtificial FiT,Tencent
+IntelligenceandDigitalEconomy(SZ) Shenzhen,China
+Shenzhen,China xiuqianghe@tencent.com
+dugang.ldg@gmail.com
+ABSTRACT CCSCONCEPTS
+Asuserbehaviorsbecomecomplicatedonbusinessplatforms,on- ?Informationsystems?Recommendersystems.
+linerecommendationsfocusmoreonhowtotouchthecoreconver-
+sions,whicharehighlyrelatedtotheinterestsofplatforms.These KEYWORDS
+coreconversionsareusuallycontinuoustargets,suchaswatchtime, Multi-taskLearning,TaskDependence,HybridTargets,Recommen-
+revenue,andsoon,whosepredictionscanbeenhancedbyprevious dation
+discreteconversionactions.Therefore,multi-tasklearning(MTL)
+canbeadoptedastheparadigmtolearnthesehybridtargets.How- ACMReferenceFormat:
+XingTang,YangQiao,FuyuanLyu,DugangLiu,andXiuqiangHe.2024.
+ever,existingworksmainlyemphasizeinvestigatingthesequential
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsfor
+dependenceamongdiscreteconversionactions,whichneglectsthe
+Recommendation.In18thACMConferenceonRecommenderSystems(RecSys
+complexityofdependencebetweendiscreteconversionsandthe
+?24),October14?18,2024,Bari,Italy.ACM,NewYork,NY,USA,13pages.
+finalcontinuousconversion.Moreover,simultaneouslyoptimizing
+https://doi.org/10.1145/3640457.3688101
+hybridtaskswithstrongertaskdependencewillsufferfromvolatile
+issueswherethecoreregressiontaskmighthavealargerinfluence
+1 INTRODUCTION
+onothertasks.Inthispaper,westudytheMTLproblemwithhybrid
+Recommendersystems(RS)haveplayedacrucialroleinonline
+targetsforthefirsttimeandproposethemodelnamedHybridTar-
+businessplatforms,whichprovidepersonalizedcandidates(e.g.,
+getsLearningNetwork(HTLNet)toexploretaskdependenceand
+ads,videos,funds,apps,etc)basedonuserinterests[39].Usually,
+enhanceoptimization.Specifically,weintroducelabelembedding
+therecommendationmodelintheseplatformsisrequiredtomeet
+foreachtasktoexplicitlytransferthelabelinformationamong
+thedemandofmultipleobjectivesduetotheincreasingcomplexity
+thesetasks,whichcaneffectivelyexplorelogicaltaskdependence.
+ofuserbehaviors.Forexample,thefundrecommendationmodel
+Wealsofurtherdesignthegradientadjustmentregimebetweenthe
+shouldconsiderthelikelihoodoftheuserclickingafundandthe
+finalregressiontaskandotherclassificationtaskstoenhancethe
+likelihoodoftheuserpurchasingthefund[17].However,online
+optimization.Extensiveexperimentsontwoofflinepublicdatasets
+platformshavebeguntomakeeffortstotouchthecoreconver-
+andonereal-worldindustrialdatasetareconductedtovalidatethe
+sion[12,15,29].AsshowninFigure1,video-sharingplatforms
+effectivenessofHTLNet.Moreover,onlineA/Btestsonthefinan-
+valuemostusers?watchtime,andfundinvestmentplatformscare
+cialrecommendersystemalsoshowthatourmodelhasimproved
+significantly.Ourimplementationisavailableher
+-- page 2 --
+RecSys?24,October14?18,2024,Bari,Italy XingTang,etal.
+! ! ! " ? ! #$! ! #
+MTL Networks
+Inputs
+exposure click purchase amount
+view watch time
+? ?
+learningparadigmasSDMTL[17,24,27,31,37].Assumingallthe
+targetsarediscrete,somespecificdesignedarchitecturesandlosses
+areproposed.However,theseworksneglectthecomplexityofthe
+dependence between the classification and regression tasks. As
+SDMTLassumes?? ? ??? ??1 = ?(? ? = 0,? ??1 = 1),implyingthe
+differenceofpredictionscoresbetweenadjacenttasks(??1,?)is
+theprobabilityofthetask? nothappeningwhilethetask? ?1
+isobserved.However,theequationcannolongerholdwhenthe
+predictioniscontinuoussincewecannotconcludethatdifferent
+continuousvaluesleadtothesameprobability.Besides,someworks
+focusonoptimizationstrategiestoenhanceperformance.Gradients
+betweentasksshouldbehandledtoavoidtraininginstabilityand
+performancedeterioration[4,8,21,35].Thesemethodshaveno
+specialpreferenceforhybridtargetlearning,whichshouldseri-
+ouslyconsiderthefactthatregressiontasksmayhaveadominant
+influenceonthenetworkgradients.
+exposure click
+Inthispaper,weaddressthehybridtargetslearningproblemby
+proposingaHybridTargetsLearningNet(HTLNet).Therearetwo
+mainchallengesidentifiedforourHTLNet.Thefirstchallengeis
+exposure click buying capital howtoexplorethedependenceamonghybridtargets.Wetackle
+thischallengebyintroducinglabelembeddingandinformation
+Figure1:Illustrationofhybridtargetlearningparadigmin
+fusionunitsinourmodel.Thelabelembeddingunitenablesthe
+variousbusinessplatforms.Theredonedenotescoretargets.
+adjacenttaskstotransferthepredictioninformationfollowingtask
+dependence,andtheinformationfusionunitensurestheinforma-
+dependentonthetaskofwhethertheuserviewit,whichsequen- tion is adaptively transferred. Therefore, HTLNet explores task
+tiallydependsonwhethertheuserclick it.Thispriorisgreatly dependenceamonghybridtargetsthroughexplicitlabelembed-
+helpfulformodelingthesetargetssimultaneouslyinthesequential dingandimplicittaskrepresentation.Thesecondchallengeishow
+dependenceMTL(SDMTL)paradigm. tooptimizethecomplexmodel.Optimizationisextremelyhard
+However,thedifferencesbetweenthecoreandprecedingtargets tohandleasHTLNetaimstotrainregressionandclassification
+makethemodelingmorechallenging.Ontheonehand,thediver- tasksinaunifiedmodel.Therefore,wefurtherdevelopanoptimiza-
+genceexistsinthemodelingobjectives.Thetaskofthecoretarget tionstrategytoconquerthegradientsinasharedlayer.Ourmajor
+aimstomodelthedistributionofcontinuousvalue,comparedwith contributionsaresummarizedasfollows:
+precedingtasksmodelingtheclick/conversionrate.Nevertheless, ? Thispaperfirstdistinguishesthehybridtargetslearningproblem
+thehighconversionratesseldomindicatethehighvalueofcore in the recommendation, which aims to model the sequential
+targets,whichiscontrarytotheassumptionthatahighclickrate auxiliarydiscretetargetsandcorecontinuoustargetsinanMTL
+indicatesahighconversionrateinsequentialdependencemulti- modelconcerningthecoretarget.
+tasklearning[17,27].Therefore,exploringtaskdependenceamong ? W
+-- page 3 --
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsforRecommendation RecSys?24,October14?18,2024,Bari,Italy
+separatestask-commonandtask-specificparameterstoavoidpa- issueforlearningthisproblemisexploringthedependenceamong
+rameterconflict.AdaTT[11]leveragesaresidualmechanismanda hybridtargetswiththeMTLmodelaccordingtoEquation.1.
+gatingmechanismfortask-to-taskfusion,whichadaptivelylearns Theparameters?oftheMTLmodelusuallyconsistofthreecom-
+bothsharedknowledgeandspecificknowledge.Thisresearchline ponents,i.e.{? ? ,? ???? ,{? ?}? ?=1 },where? ? isthesharedparameters,
+failstoutilizethedependenceamongtargets,whichisfarfrom ? ???? istheparametersforcoretargetsprediction,and? ? denotes
+satisfactoryinmodelingsequentialdependencemulti-tasklearning taskspecificparameters.The?islearnedbyjointlyminimizing
+(SDMTL).AtypicalapplicationofSDMTLisestimatingpost-click thecoretargettasklossandothertasklosses:
+c p o ro n b v l e e r m sio a n s r ? a ? te ? ( ? C ? V ? R) = [1 ? 7 ? ,2 ? 7 ? ,3 ? 7, ? 4 ? 0 ? ]. ? Th a e n s d e e w m o p rk lo s y fo a r n m a u u la x t i e lia th ry e L(?(X;?),{y,{y ? } ? ?=1 })=L????(?(X;? ? ,? ????),y)+
+?
+c si l d ic e k s - , t D hr C o M ug T h [ r 4 a 0 t ] e a ( n C d T E R S ) C ta M sk 2 i t n o tr e o n d h u a c n e c i e m t p h u e ta p t e io rf n or a m nd an in ce v . er B s e e - ?? L?(?(X;? ? ,? ?),y ? ) (2)
+propensityweightingtaskstopredictunbiasedCVRestimation.
+?=1
+Despitetwodependenttasks,somemethodsexpandtheproblem whereL????canbeeithermeansquarederror(MSE)[36],andL? is
+intomultiplesequentialdependencetasks[24,28,31].AITM[31] theBinaryCross-Entropy(BCE)lossduetothehybridtargets.With
+proposesanovelinformationtransfermechanismbetweendifferent oneoptimizingstep,thegradientfortheMTLmodeliscomputed
+conversionstepstoexplorethedependenceamongthesetargets. asfollows:
+?
+TAFE[24]investigatesthedifferencesbetweenSDMTLandMTL ??
+problemsandproposesafeaturelearningmoduletotackleSDMTL.
+? =??L???? + ??L? (3)
+?=1
+However,theseworksassumethetargetsarediscreteconversion
+AsshowninEquation.3,oneoptimizationstepreliesonthegradient,
+steps,neglectingthecomplexityofhybridtargetslearning.Finally,
+whichiscomposedoftwoparts:thegradientforthecoretargetstask
+the training stability of multitask ranking models has attracted
+andthesumofgradientsforothertasks.Thegradientcomponent
+attentionrecently[21].Besides,optimizationstrategyhasbeen
+withalargermagnitudecaninfluencethegradientmore.Another
+amainstreamwaytoenhancetheperformance[4,8,35].These
+criticalissueforlearningtheMTLproblemwithhybridtargetsis
+worksareallbasedonthegeneralMTLnetwork,whichdoesnot
+stabilizingtheoptimizationandenhancingperformance[21].
+considerthenetworkarchitectureofhybridtargetslearning.
+4 METHOD
+3 PRELIMINARY
+TolearnthehybridtargetseffectivelywiththeMTLmodel,we
+ThissectionwillelaborateontheMTLproblemwithhybridtargets
+proposeanovelnetworkarchitecture,HybridTargetsLearning
+intherecommendation.Generally,therecommendationmodelwill
+Network(HTLNet).TheoverallframeworkofHTLNeti
+-- page 4 --
+RecSys?24,October14?18,2024,Bari,Italy XingTang,etal.
+$"4 ? $"4 4 ?
+LEU $
+$
+"
+"
+1
+1
+"
+"
+2
+3
+IFU
+$"5 1"2
+LEU $
+$
+"
+"
+1
+1"2
+IFU
+$"5 1
+"!012 "!0 "!
+Task Tower !"#1"2 Task Tower !"#1 Task Tower
+!
+!
+"
+"
+#
+#
+1
+4
+"3
+? IFU
+!"#5 1"2 !
+!
+"
+"
+#
+#
+1
+4
+"2
+? IFU
+!"#5 1
+Shared Embedding Layer
+regression task
+prediction
+classification task ? ? ?
+representation flow concatenate
+label emb flow user field item field context field stop gradient
+Figure2:TheoverallframeworkofHTLNet.LEUrepresentstheLatentEmbeddingUnit,whichencodeslabelinformation,and
+theInformationFusionUnit,whichadaptiveinfusesallprecedingtasks.
+Noticethatthecorecontinuoustargetintroducesthedifficultyof
+%#0
+sharinginformationbetweenhybridtargets.Toexplorethetaskde- #0
+4
+pendencyrelationship,itisnotenoughtodependsolelyonshared
+embedding.Moreover,thepredictionofthecoretargetwillbene-
+fitfromtheinformationfromtheprecedingtasks.Therefore,we
+incorporatedexplicitandimplicitinformationtransferredfrompre- %# 3 %# 2
+cedingtasksasinputtothetasktower.Specifically,fortwoadjacent $ 3 0 $ 2 0 Softmax
+tasks??1and?,theinputfortask? iscomputedas:
+Gumbel Softmax %4 %1"2 %1
+? ? ? ????,? =??????(???? ? ?1,??? ? ?1,ei ), (6)
+"! ?
+0
+where?????1and????1aretheoutputsfromtheIFUsoftask??1 #3 #012 #0
+? ?
+respectively. (a)LabelEmbeddingUnit (b)InformationFusionUnit
+Noticethatthe????1istheexplicitlylabelinformation,andthe
+? Figure 3: Illustration of Label Embedding Unit and Infor-
+????
+?
+?1istheimplicitinformationfromthetasktower,whichcan
+mationFusionUnit.?denoteselement-wisemultiplication.
+betheoutputfromaparticularlayerofthetasktower.Oneway Notethat?? +?? =1.
+0 1
+to encode label information is to use it directly as a constraint
+inthefinalloss[24,31],whichisinappropriateinhybridtarget
+Astothecorecontinuoustarget,thetasktowergivesthenumerical
+learningandwillmakethepredictionofthecoretargetsufferfrom predictionofinstance?:
+thedeficiencyofprecedinglabelinformation.Weintroducethe
+LEUheretoaddresstheissue,whichwillbeillustratedindetail ??? =???(? ?????,?), (9)
+afterward.
+andthelosscanbeMSE:
+Astotheclassificationtasks,thetasktowergivestheprediction
+probabilityofinstance?:
+1??
+?
+L???? = (? ? ????)2 (10)
+?
+??? ? =?(???(? ? ? ????,? )), (7) ?=1
+4.1.1 LabelEmbeddingUnit. TheLEUaimstoencodethelabel
+wheretheMLPismulti-layerperception,and?(?)= 1+? 1 ?? isthe informationexplicitly,asshowninFigure3(a).Unliketheprevious
+sigmoidfunction.Thelossforthesetasksisusuallybinarycross study[3],whichsolelyfocusedonimplicitinformationamongtask
+entropy: towers,encodinglabelinformationcanletataskutilizethelabels
+ofallitsprecedingtasksasformulatedinEquation1.However,the
+?
+L? =? ? 1?? [? ? ? log(??? ? )+(1?? ? ? )log(1???? ? )] (8) discrete0/1labelinformationcanhardlybedelivereddirectlyto
+?=1 thecorecontinuoustargetduetothehybridtargets.
+-- page 5 --
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsforRecommendation RecSys?24,October14?18,2024,Bari,Italy
+Therefore,anembeddingtableconsistingoftworowsisintro- 4.2 OptimizationStrategyforHTLNet
+ducedforeachclassificationtaskinoursetting,whichis?? ??2???
+Despiteexploringthetaskdependence,thedesignednetworkposes
+forlabel0/1.Theembeddingtableenablesaone-to-onemapping
+someoptimizationchallenges.First,thelossofcorecontinuous
+fromalabeltoa? ?-dimensionaltrainablevector.Eachrowcon- targetsdiffersfromothertasks,whichmeansthegradientsfrom
+tainstheinformationcorrespondingtothelabel0or1,denoted??
+0 the core target tower are very far from other tasks, leading to
+and?? 1,respectively.Analternativetomappingtheembeddingis performancedeterioration.Second,allthelabelembeddingsand
+usingthegoldenlabelsoftasks,whichwillintroducethetrain-test taskrepresentationswillbetransferredtothecoretargettower,
+discrepancy.Specifically,thegoldenlabelsareonlyavailableinthe allowingthecoretargetlosstomainlyinfluencetheoptimization
+trainingstage,whichismissinginthetestset.Moreover,directly ofothertaskswiththegradientbackpropagationtolabelprediction
+usingpredictionlabelsfortasksleadstounstabletrainingdueto andtaskrepresentation.Hence,wearemotivatedtoproposean
+cascadingerrorsbetweentasks. optimizationstrategyforourHTLNet.
+InourLEU,wesamplealabelfromthepredictedprobability Twowaysforatasktoinfluenceothertasksaresharedembed-
+distributioninsteadofpredefinedlabels.Ifthesamplinglabelisa dingandtransferredinformation.However,asdiscussedabove,
+misleadingpredictionofthefinalcoretask,theback-propagated thetransferredinformationwilldisturbtheprecedingtask?slabel
+gradientsfromthecoretargetwillpenalizetheembedding.The predictionandtaskrepresentationbyLEUandIFU.Hence,wecut
+onlyissueisthesamplingoperationisnotdifferentiable,whichis off the influence of transferred information, leaving the shared
+incompatiblewithourframework.Toaddressthisissue,wefurther embeddingastheonlywaytoinfluenceeachother:
+introducetheGumbel-softmaxre-parameteroperation[9]hereto
+approximatethesamplingby: LEU(stop_gradient(?? ? )), IFU(stop_gradient(rept)). (15)
+???(
+???(???)
+)
+?? = ? , (11) Then, we target dealing with the gradient of shared embed-
+???( ???(???) )+???( ???(1????) ) dingfromtheviewofdirectionandmagnitude.Denoted? ???? =
+? ?
+??L???? and? ? =??L? inEquation3,weconsiderthepairsof
+w ne h s e s r o e f ? t i h s e th G e u d m ec b a e y l- e s d o t f e tm m a p x e , r w at h u e re n p ? a a ra p m pr e o t x e i r m to at c e o s n t t o ro z l e t r h o e , s t m he o o o u th t- - taskgradients{? ???? ,? ?}? ?=1 tocopewiththegradientconflictof
+sharedembeddingbetweendiscretetasksandourcorecontinuous
+putwillbeatwo-dimensionalone-hotvector.TheGumbel-softmax task.Foreveryclassificationtask? andcoretask,wefirsteliminate
+allowsHTLNettocalculatethesoftweightedembeddingvalue
+thegradientdirectionconflictwiththecoretaskbeingthetarget
+insteadofhardselectingparticularembedding,thussignificantly
+gradientforsharedembe
+-- page 6 --
+RecSys?24,October14?18,2024,Bari,Italy XingTang,etal.
+Algorithm1:Gradientforsharedparameters weusetheKuaiRand-pureandchoosethreehybridtargetsde-
+Input:Taskssharedmodelparameters? ?,coretargettask finedinthedataset:click,longview,andwatchtime,setting
+lossL????(? ?),precedingsequentialtasklosses watchtimeascoretarget.
+L?(?),projectionrelaxfactor?,balancerelaxfactor ? Kaggle-Revenue[25]:ThisKaggleAcquireValuedShoppersChal-
+?,balanceclipthresholdC lengecompetitiondatasetcontainsacompletebasket-levelshop-
+Result:Gradientofsharedmodelparameters?
+?
+ping history for customers and companies. The data process
+1
+? ????(? ?)???? L????(? ?) follows[25],andwedefinethreehybridtargets:userrepurchase
+2 for? ?1??? do inoneyear,userrepurchaseinonemonth,andtheamountof
+3
+? ?(? ?)???? L?(? ?)
+?
+u
+P
+s
+ro
+er
+du
+re
+c
+p
+t:
+u
+T
+rc
+h
+h
+e
+a
+p
+s
+r
+e
+o
+i
+d
+n
+u
+o
+c
+n
+t
+e
+da
+m
+ta
+o
+s
+n
+e
+t
+t
+h
+i
+,
+s
+w
+co
+h
+l
+i
+l
+c
+e
+h
+ct
+i
+e
+s
+d
+th
+fr
+e
+om
+cor
+t
+e
+he
+ta
+r
+r
+e
+g
+c
+e
+o
+t
+m
+.
+menda-
+4
+if?
+?
+??
+????
+<0then
+5 ? ? =? ? ??? ?? ?? ? ? ?? ? ? ?? ? ? 2 ? ???? t p i a o s n tt lo h g re s e fr m o o m nt a h n s, o w nl h in ic e h f r u e n c d or r d e s co u m se m rs e ? n cl d ic a k tio a n nd p p la u t r fo ch rm ase in fu t n h d e
+6 end behaviors.Wedefinethreehybridtargets:click,purchase,and
+7 ?????? = ?? ?? ?? ? ? ? ?? ; theamountofpurchase.
+8 if?????? <1/Cthen ThestatisticsofthesethreedatasetsareshowninTable1.The
+9 ?????? ?1/C datasetsaredividedchronologicallyintotraining,validation,and
+10 end testsets,keepingtheratio8:1:1.
+11
+if?????? >Cthen
+?????? ?C
+12 Table1:Statisticsofthetwopublicdatasetsandoneproduct
+13 end dataset.
+14
+?
+?
+=??????????
+?
++(1??)??
+? KuaiRand
+15 end name sample watchtime click longview
+16 ? ? =? ???? +(cid:205)? ?=1 ? ? metrics size mean std ratio ratio
+value 1186059 6.94 18.79 17.62% 8.50%
+17
+ouput?
+? Kaggle-Revenue
+name sample repurchase1Mamt repurchase1Y repurchase1M
+metrics size mean std ratio ratio
+value 5041007 4.52 165.69 85.68% 41.05%
+5 EXPERIMENTS
+Product
+Inthissection,wefirstoutlinetheexperimentalsetupforourmodel. name sample purchaseamt click purchase
+metrics size mean std ratio ratio
+Therearetwopublicandoneprivateindustrydatasettoevaluate
+value 19160294 1627.05 8009.42 8.65% 4.82%
+theperformance.Wedesignexperimentstoanswerthefollowing
+researchquestions:
+? RQ1:DoesHTLNetachievesuperiorperformanceonMTLfor
+hybridtargetscomparedwithmainstreamMTLmodels? 5.1.2 Baselines. We choose baseline models from four aspects.
+? RQ2:Howdotheproposednetworkstructureandoptimization First,theDNNisathree-layerMLPstructureforasingletask.Sec-
+strategyaffecttheHTLNet?Canweonlyrelyononecomponent ond,Shared-Bottom[1],MMoE[16],PLE[20],andAdaTT[11]
+toachievethesameperformance? areSOTAmodelsinMTLforrecommendation.Third,ESMM[17]
+? RQ3:HowwelldotheproposedLEUandIFUaffecttheperfor- andAITM[31]areMTLmodelsthattakethesequentialdepen-
+manceofHTLNet? denceintoconsideration.Finally,MetaBalance[8]istherecent
+? RQ4:DoestheoptimizationstrategyforHTLNetperformbetter optimizationmethodfo
+-- page 7 --
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsforRecommendation RecSys?24,October14?18,2024,Bari,Italy
+Table2:Resultsontwopublicandoneproductdatasets.
+Dataset Task Metrics DNN SB MMoE PLE AdaTT ESMM AITM MB HTLNet
+AUC? 0.7512 0.7399 0.7379 0.7409 0.7396 0.7303 0.7391 0.7541 0.7574?
+click Logloss? 0.4074 0.4115 0.4127 0.4110 0.4120 0.4259 0.4118 0.4065 0.4035?
+AUC? 0.7698 0.7685 0.7645 0.7694 0.7683 0.7540 0.7672 0.7768 0.7787?
+KuaiRand longview
+Logloss? 0.2536 0.2543 0.2566 0.2542 0.2550 0.2832 0.2552 0.2527 0.2509
+NRMSE? 0.8979 0.8968 0.8970 0.8963 0.8975 0.8981 0.8978 0.8967 0.8937?
+watchtime NMAE? 0.9553 0.9620 0.9621 0.9648 0.9508 0.9605 0.9533 0.9509 0.9093?
+AUC? 0.6892 0.6568 0.6696 0.6732 0.6720 0.6361 0.6728 0.6896 0.6960?
+repurchase1Y Logloss? 0.3830 0.3931 0.3903 0.3885 0.3888 0.6871 0.3871 0.3825 0.3790?
+AUC? 0.6255 0.6134 0.6161 0.6178 0.6187 0.6046 0.6151 0.6267 0.6296?
+repurchase1M
+Kaggle- Logloss? 0.6542 0.6606 0.6593 0.6598 0.6580 0.7755 0.6579 0.6539 0.6520
+Revenue NRMSE? 0.9985 0.9984 0.9987 0.9988 0.9987 0.9989 0.9982 0.9985 0.9980
+repurchase1M NMAE? 1.0902 1.1064 1.0623 1.0708 1.0969 1.1981 1.1274 1.1265 1.0585?
+amount Spearman? 0.2339 0.2340 0.2357 0.2332 0.2419 0.2379 0.2204 0.2376 0.2475?
+Gini? 0.5093 0.5090 0.5093 0.5136 0.5185 0.5131 0.5029 0.5100 0.5233?
+AUC? 0.7914 0.7968 0.7749 0.7936 0.7958 0.7069 0.8036 0.7965 0.8049?
+click
+Logloss? 0.1508 0.1498 0.1544 0.1500 0.1497 0.2324 0.1479 0.1492 0.1472
+AUC? 0.8929 0.8991 0.8770 0.8983 0.9000 0.8378 0.9003 0.9008 0.9023
+convert
+Logloss? 0.1105 0.1062 0.1119 0.1054 0.1040 0.1982 0.1034 0.1035 0.1030
+Product
+NRMSE? 0.8475 0.8441 0.8351 0.8507 0.8401 0.8594 0.8377 0.8365 0.8346
+purchase NMAE? 0.8471 0.8499 0.8846 0.9276 0.9234 0.8469 0.8807 0.9094 0.8383?
+amount Spearman? 0.1759 0.1779 0.2060 0.2088 0.2014 0.1892 0.1956 0.1954 0.2244?
+Gini? 0.7982 0.8085 0.8254 0.8274 0.8279 0.8128 0.8212 0.8219 0.8362?
+Herethebestandsecondbestresultsaremarkedinboldandunderlinefonts,respectively.Eachexperimentisrepeated10timesforstatisticalconfidence,and?indicatesa
+significancelevelof??0.05basedonatwo-samplet-testbetweenourmethodandthebestbaseline.
+5.2 OverallPerformance(RQ1) ESSM. We conjecture that these SDMTL models are mainly de-
+The compared experimental results on two public datasets and signedtoexplorethedependenceamongclassificationtargets,ne-
+oneproductdatasetareseparatelypresentedinTable2duetothe glectingthepeculiarityofregressiontasks.Onthecontrary,our
+space.Overall,ourMTLNetachievesthebestmetricsinalltarget HTLNetfirstcarefullydesignsthenetworkarchitecturetoexplore
+predictiontasksforallthedatasets,whichverifiestheeffectiveness thedependenceamonghybridtargetsandprovideacorresponding
+ofHTLNet.Wesummarizeourinsightsasfollows. optimizationstrategy,furtherimprovingperformance.
+Firstly,comparedwithsingle-taskDNNmodels,mostMTLmod- Moreover,analternativelosstoKaggle-Revenueandproduct
+elsperformbetteronalltasksinthecorrespondingdataset,demon- datasetsislognormalloss[25],whichhasbeenwi
+-- page 8 --
+RecSys?24,October14?18,2024,Bari,Italy XingTang,etal.
+Table3:AblationStudyofHTLNetonKuaiRanddataset
+Dataset KuaiRand
+Task click longview watchtime
+Metrics AUC? Logloss? AUC? Logloss? NRMSE? NMAE?
+HTLNet 0.7574 0.4035? 0.7787? 0.2509 0.8937 0.9093?
+w/oArchitecture 0.7470 0.4082 0.7746 0.2527 0.8955 0.9630
+w/oOptimization 0.7420 0.4104 0.7713 0.2538 0.8970 0.9480
+Here?indicatesasignificancelevelof??0.05basedonatwo-samplet-testbetweenHTLNetandthebest-performedbaseline.
+HTLNetw/oArchitectureisslightlybetterthanHTLNetw/o AnothercriticalcomponentoftheHTLNetistheoptimization
+OptimizationwhilestillworsethanHTLNet.Thisindicatesthat strategy.Weanalyzeoptimizationstrategyusingseveralexperi-
+ourLEUandIFUeffectivelytransferinformationfromtasklabels mentsontheKuaiRanddataset.
+andrepresentations. ThefirstonecomparesHTLNetwithrelevantvariants.(1)HTL-
+Net w/o stop_gradient, HTLNet w/o gradient conflict and
+5.4 AnalysisofNetworkArchitecture(RQ3) HTLNetw/ogradientmagnituderepresentstheHTLNetwith-
+TobetterunderstandtheeffectsofarchitectureinourHTLNet,we outanystopgradientoperationsinEquation.15,HTLNetwithout
+furtherdesignexperimentstoinvestigatethenetworkarchitecture gradientdirectionconflictinEquation.16andHTLNetwithoutgra-
+ontheKuaiRanddataset. dientmagnitudeinEquation.17respectively.(2)HTLNet-Gradient
+Noticethattwokindsofinformationaretransferredtoexplore SurgeryemploystheGradientSurgery[35]methodontheHTLNet
+thedependenceamonghybridtargets.Wethusinvestigatehow architecture.(3)HTLNet-MetaBalanceemploystheMetaBalance
+thesetwokindsofinformationaffecttheperformance.Weintro- methodontheHTLNetarchitecture.Theresultsareillustratedin
+ducetwovariantsofthenetworkarchitectureofHTLNet.(1)HTL- Table5.Fromtheresults,weconcludethattheoperationofthestop
+Netw/orepresentationremovestheIFUfortaskrepresentations gradientaffectstheperformancesignificantlyamongallthegradi-
+fusion.(2)HTLNetw/olabelembeddingremovestheLEUfor entoperations.Webelievethattheregressiontargetsinterfering
+eachtask,equivalenttoremovingthelabelinformationtransferred withothertasksdirectlymaketheoptimizationvolatile.Gradient
+amongtasks.TheresultsaresummarizedinTable4.Overall,re- SurgeryandMetaBalancearetheoptimizationmethodsforgeneral
+movinganyinformationfromtheoriginalHTLNetwilldegrade MTLmodels.Theresultsshowthattheyperformworsethanour
+theperformance.HTLNetw/orepresentationperformsslightly optimizationstrategy,whichsuggeststhatouroptimizationmethod
+betterthanHTLNetw/olabelembedding,whichindicatesthe issuitableandcustomizedforhybridtargetlearning.
+informationislimitedfromprecedingtaskswithonlylabelembed-
+ding.
+50
+40
+0.95 HTLNet_concat HTLNet_attention
+0.9133 0.9093 30
+0.90 0.8986 0.8937
+20
+0.85
+10
+0.80
+0.7705 0.7787 0 0 50 100 150
+0.7574
+0.75 0.7429 training steps
+0.70
+click AUC long view AUC watch time RNMSE watch time NMAE
+Figure4:ComparisonofthedifferentoperationsinIFU.
+5.5 AnalysisofOptimizationStrategy(RQ4)
+WealsoinvestigatetheeffectsofinformationfusioninHTLNet.
+AstheinformationfusionoperationinIFUisattenti
+-- page 9 --
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsforRecommendation RecSys?24,October14?18,2024,Bari,Italy
+Table4:NetworkArchitectureAnalysisonKuaiRanddataset
+Dataset KuaiRand
+Task click longview watchtime
+Metrics AUC? Logloss? AUC? Logloss? NRMSE? NMAE?
+HTLNet 0.7574 0.4035 0.7787 0.2509 0.8937 0.9093?
+w/orepresentation 0.7526 0.4058 0.7773 0.2512 0.8951 0.9248
+w/olabelembedding 0.7565 0.4044 0.7785 0.2511 0.8950 0.9198
+Here?indicatesasignificancelevelof??0.05basedonatwo-samplet-testbetweenHTLNetandthebest-performedbaseline.
+Table5:OptimizationStrategyAnalysisonKuaiRanddataset
+Dataset KuaiRand
+Task click longview watchtime
+Metrics AUC? Logloss? AUC? Logloss? NRMSE? NMAE?
+HTLNet 0.7574 0.4035 0.7787? 0.2509 0.8937 0.9093?
+w/ostop_gradient 0.7292 0.4214 0.7549 0.2684 0.8974 0.9344
+w/ogradientconflict 0.7516 0.4067 0.7743 0.2523 0.8946 0.9179
+w/ogradientmagnitude 0.7424 0.4109 0.7710 0.2547 0.8987 0.9321
+HTLNet-GradientSurgery 0.7432 0.4104 0.7718 0.2546 0.8992 0.9444
+HTLNet-MetaBalance 0.7517 0.4070 0.7773 0.2519 0.8948 0.9136
+Here?indicatesasignificancelevelof??0.05basedonatwo-samplet-testbetweenHTLNetandthebest-performedbaseline.
+In addition, we give an illustrative case to analyze the effect
+ofthegradientprocessonsharedembedding.AsshowninFig-
+ure5,themagnitudesofgradientw.r.tsharedembeddinglayerof
+theHTLNetwithoutorwithgradientprocesspresentsatotally
+differenttendency.Theupperone(withoutthegradientprocess)
+showsthatthegradientfromthewatchtimetargetisdiverging
+fromtheclickandlongviewtargets.Meanwhile,themagnitudeof
+watchtimegradientbecomesincreasinglymoresignificantthan
+theothertwoprecedingtargets.Theonewithagradientprocess
+caneasilycontrolthemagnitudeofallthreetasks,thusmaking
+themconvergesimultaneously.Thisobservationindicatesthatthe
+convergenceofthegradientposesasevereissueinourproposed
+modelandfurtherexplainswhyourmodeloutperformsbaselines.
+Besides,theinvestigationoftwocriticalparameters?and?related
+toperformanceisconductedinAppendixC.3.
+5.6 OnlineExperiments(RQ5)
+ThissectioninvestigateswhetherHTLNetperformsbetterinthe
+onlinerecommendationscenario.Thedetailsofonlineexperiments
+canbereferredtoAppendixB.3.
+7
+6
+5
+4
+3
+2
+1
+0
+-1
+1 2 3 4 5 6 7 8 9 10 11 12 13 14
+Day
+)%(niaG
+ecnamrofreP
+Figure6showstherelativepromotionofthreecorresponding
+objectivesin14consecutivedays.Onmostdays,HTLNetachieves
+significantperformanceimprovements,especiallyintermsofpur-
+chaseamount.TheaccumulatedgainsofCTR,CVR,andpurchase
+amountare+0.54%,+1.4%,and+2.69%.Thesesignificantimprove-
+mentsintheonlinescenarioprovetheeffectivenessofHTLNet.
+However,thepurchaseamountisconsideredmorefluctuantdueto
+thedifficultiesintheregressiontarget,whichfurtheremphasizes
+ourstudy.
+6 CONCLUSION
+Inthispaper,anovelmodel,HTLNet,isdevotedtolearninghybrid
+targetsforthefirsttime.Toeffectivelyexplorethedependence
+amongthehybridtargets,HTLNetintroducesalabelembedding
+unittomapthelabelintothedensevectorcontainingtheinfor-
+mationofprecedinglabels.Thenaninformationfusionunitin-
+corporatesprecedinginfo
+-- page 10 --
+RecSys?24,October14?18,2024,Bari,Italy XingTang,etal.
+REFERENCES
+[20] HongyanTang,JunningLiu,MingZhao,andXudongGong.2020. Progres-
+[1] RichCaruana.1997.MultitaskLearning.MachineLearning28,1(1997),41?75. siveLayeredExtraction(PLE):ANovelMulti-TaskLearning(MTL)Modelfor
+[2] HeyanChai,ZheYin,YeDing,LiLiu,BinxingFang,andQingLiao.2023.AModel- PersonalizedRecommendations.InRecSys2020:FourteenthACMConferenceon
+AgnosticApproachtoMitigateGradientInterferenceforMulti-TaskLearning. RecommenderSystems,RodrygoL.T.Santos,LeandroBalbyMarinho,ElizabethM.
+IEEETrans.Cybern.53,12(2023),7810?7823. Daly,LiChen,KimFalk,NoamKoenigstein,andEdlenoSilvadeMoura(Eds.).
+[3] WenqingChen,JidongTian,LiqiangXiao,HaoHe,andYaohuiJin.2020.Explor- ACM,VirtualEvent,Brazil,269?278.
+ingLogicallyDependentMulti-taskLearningwithCausalInference.InProceed- [21] JiaxiTang,YoelDrori,DarylChang,MaheswaranSathiamoorthy,JustinGilmer,
+ingsofthe2020ConferenceonEmpiricalMethodsinNaturalLanguageProcessing LiWei,XinyangYi,LichanHong,andEdH.Chi.2023. ImprovingTraining
+(EMNLP).AssociationforComputationalLinguistics,Online,2213?2225. StabilityforMultitaskRankingModelsinRecommenderSystems.InProceedings
+[4] ZhaoChen,VijayBadrinarayanan,Chen-YuLee,andAndrewRabinovich.2018. ofthe29thACMSIGKDDConferenceonKnowledgeDiscoveryandDataMining
+GradNorm:GradientNormalizationforAdaptiveLossBalancinginDeepMul- (KDD?23).AssociationforComputingMachinery,NewYork,NY,USA,4882?4893.
+titaskNetworks.InProceedingsofthe35thInternationalConferenceonMachine https://doi.org/10.1145/3580305.3599846
+Learning,ICML2018(ProceedingsofMachineLearningResearch,Vol.80),Jen- [22] XingTang,QiguangMiao,Yi-NingQuan,JieTang,andKaiDeng.2015.Predicting
+niferG.DyandAndreasKrause(Eds.).PMLR,Stockholmsm?ssan,Stockholm, individualretweetbehaviorbyusersimilarity:Amulti-tasklearningapproach.
+Sweden,793?802. http://proceedings.mlr.press/v80/chen18a.html KnowledgeBasedSystem89(2015),681?688.
+[5] ChenGao,XiangnanHe,DahuaGan,XiangningChen,FuliFeng,YongLi,Tat- [23] XingTang,YangQiao,YuwenFu,FuyuanLyu,DugangLiu,andXiuqiangHe.
+SengChua,andDepengJin.2019. NeuralMulti-taskRecommendationfrom 2023. OptMSM:OptimizingMulti-ScenarioModelingforClick-ThroughRate
+Multi-behaviorData.In35thIEEEInternationalConferenceonDataEngineering, Prediction.InMachineLearningandKnowledgeDiscoveryinDatabases:Applied
+ICDE.IEEE,Macao,China,1554?1557. DataScienceandDemoTrack.SpringerNatureSwitzerland,Cham,567?584.
+[6] ChongmingGao,ShijunLi,YuanZhang,JiaweiChen,BiaoLi,WenqiangLei, [24] XuewenTao,MingmingHa,QiongxuMa,HongweiCheng,WenfangLin,Xiaobo
+PengJiang,andXiangnanHe.2022.KuaiRand:AnUnbiasedSequentialRecom- Guo,LinxunChen,andBingHan.2023.TaskAwareFeatureExtractionFrame-
+mendationDatasetwithRandomlyExposedVideos.InProceedingsofthe31st workforSequentialDependenceMulti-TaskLearning.InProceedingsofthe17th
+ACMInternationalConferenceonInformationandKnowledgeManagement(CIKM ACMConferenceonRecommenderSystems,RecSys.ACM,NewYork,NY,USA,
+?22).ACM,Atlanta,GA,USA,3953?3957. 151?160.
+[7] XavierGlorotan
+-- page 11 --
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsforRecommendation RecSys?24,October14?18,2024,Bari,Italy
+[37] DandanZhang,HaotianWu,GuanqiZeng,YaoYang,WeijiangQiu,YujieChen,
+andHaoyuanHu.2022.CTnoCVR:ANoveltyAuxiliaryTaskMakingtheLower-
+CTR-Higher-CVRUpper.InProceedingsofthe45thInternationalACMSIGIR
+ConferenceonResearchandDevelopmentinInformationRetrieval(SIGIR?22).
+AssociationforComputingMachinery,NewYork,NY,USA,2272?2276. https:
+//doi.org/10.1145/3477495.3531843
+[38] MingzhuZhang,RuipingYin,ZhenYang,YipengWang,andKanLi.2023.Ad-
+vancesandChallengesofMulti-taskLearningMethodinRecommenderSystem:A
+Survey.CoRRabs/2305.13843(2023). https://doi.org/10.48550/ARXIV.2305.13843
+[39] ShuaiZhang,LinaYao,AixinSun,andYiTay.2019. DeepLearningBased
+RecommenderSystem:ASurveyandNewPerspectives.ACMComputingSurvey
+52,1(2019),5:1?5:38.
+[40] F.Zhu,M.Zhong,X.Yang,L.Li,L.Yu,T.Zhang,J.Zhou,C.Chen,F.Wu,G.Liu,
+andY.Wang.2023.DCMT:ADirectEntire-SpaceCausalMulti-TaskFramework
+forPost-ClickConversionEstimation.In2023IEEE39thInternationalConference
+onDataEngineering(ICDE).IEEEComputerSociety,LosAlamitos,CA,USA,
+3113?3125.
+-- page 12 --
+RecSys?24,October14?18,2024,Bari,Italy XingTang,etal.
+A MOTIVATIONFORGUMBEL-SOFTMAXAND OurimplementationisbasedonTensorFlow.Assomebaseline
+ITSALTERNATIVE modelsareimplementedonPytorch,were-implementthemac-
+cordingtotheofficialimplementationfortheAITM3,AdaTT4and
+Inthissection,wediscusswhytheGumbel-softmaxre-parameterization
+MetaBalance5.Forotherbaselinemodels,were-implementthem
+trick[9]isintroducedtodifferentiatethelabelinformation. To
+basedontheauthors?details,andallexperimentsareimplemented
+understandthegumbel-softmax,thewholeprocessneedstobe
+onNVIDIAV100andIntel(R)XeonPlatinum8255CCPU@2.50GHz.
+examined.
+Astraightforwardstrategyistousethetruelabelsofallprede-
+B.2 EvaluationMetric
+cessortasksforlabeltransfer.However,sincethetruelabelsare
+availableduringtrainingbutnotduringtesting,thisleadstothe Hereweaddmoredetaileddescriptionofevaluationmetrics.For
+training-testdiscrepancyproblem.Tothisend,proxylabelsfrom discrete tasks (mostly preceding tasks), such as click and long
+thepredictedprobabilitiesofthepredecessortasksforlabeltransfer view in KuaiRand dataset, repurchase 1Y and repurchase 1M in
+areselected.Simplesamplingoperationsaredetrimentaltomodel Kaggle-Revenuedataset,clickandconvertinProductdataset,the
+trainingbecausetheyarenon-differentiable.Ontheonehand,only commonly-adoptedmetrics,AUCandlogloss,areadopted.More-
+thelabelembeddingcorrespondingtoonesampledcategoryisup- over,forcontinuoustasks(mainlycoretasks),suchaswatchtime
+dated.Thisone-sidedupdatequicklyleadstohighvarianceinthe in KuaiRand dataset, repurchase 1M amount in Kaggle-Revenue
+gradientsbetweendifferentlabelembeddingsandmakestheopti- dataset,andpurchaseamountinProductdataset,normalizedroot
+mizationunstable.Ontheotherhand,labeltransferbasedonlyon meansquarederror(NRMSE)andnormalizedmeanabsoluteerror
+informationfromonecategorylabelmaybeinsufficient,especially (NMAE)areadopted.Additionally,duetotheparticularityofthe
+whenthelabelsoftheunderlyingtaskarenoisy. amount,Spearmanrank-ordercorrelationcoefficient(Spearman)
+Toalleviatetheseproblems,weintroducegumbel-softmaxto andGinicoefficient(Gini)areadoptedforrepurchase1Mamount
+performadifferentiablesamplingoperation.Thismeansthatthe inKaggle-RevenuedatasetandpurchaseamountinProductdataset.
+modelcanusetheinformationofallcategorylabelsintheearly BothGiniandSpearmanareusuallyusedtomeasuretheranking
+stagetoperforminferenceinlabeltransferandupdatethelabel ofpredictionsinindustrialapplications[25].
+embeddingsofallcategoriessimultaneously.Then,astrainingpro-
+gresses,themodelgraduallyandsmoothlyconvergestothefinal B.3 OnlineImplementationDetails
+proxylabelsandcorrespondinglabelembeddings. Wefirstintroducetheonlinescenarioandsettingandthenpresent
+theonlineresults.
+B EXPERIMENTALSETUP We conducted an A/B test in the online fund recommenda-
+tionscenariotomeasurethebenefitsofHTLNetcomparedwith
+B.1 OfflineImplementationDetails
+theonlinebaselineMMoE.Unlikeotherrecommendationscenar-
+Inourexperiments,allmodelshavethreehiddenlayers,theunits ios,thefundrecomm
+-- page 13 --
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsforRecommendation RecSys?24,October14?18,2024,Bari,Italy
+0.9000
+0.8975
+0.8950
+0.8925
+0.8900
+1e-5 1e-4 1e-3 1e-2 1e-1 1.0
+Value
+ESMRN
+alpha
+gamma
+(a)NRMSE
+0.96
+0.94
+0.92
+0.90
+0.88
+0.86
+1e-5 1e-4 1e-3 1e-2 1e-1 1.0
+Value
+EAMN
+for20epochs,rerunthisprocesstentimes,andreportthemean
+training time of each epoch. We observe that HTLNet requires
+relativelymoretrainingtimethanotherbaselines.
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+DNN
+Share
+Bottom ESMM MMoE PLE AITM AdaTT
+Meta
+Balance HTLNet
+alpha
+gamma
+(b)NMAE
+Figure8:Parameterstudyofoptimizationhyperparameters
+? and? onNRMSEandNMAEofKuaiRandDataset.
+Table 7: Results of HTLNet with ZILN Loss on Kaggle-
+Revenueandproductdataset
+Dataset Task Metrics ZILN HTLNet-ZILN
+AUC? - 0.7022?
+repurchase1Y Logloss? - 0.3780?
+AUC? 0.6320 0.6348?
+repurchase1M
+Kaggle- Logloss? 0.6507 0.6499
+Revenue NRMSE? 0.8832 0.8540?
+repurchase1M NMAE? 1.1463 1.1447
+amount Spearman? 0.2525 0.2568?
+Gini? 0.5304 0.5341?
+AUC? - 0.8091?
+click Logloss? - 0.1466?
+AUC? 0.9041 0.9082?
+convert
+Logloss? 0.1024 0.1021
+Product
+NRMSE? 0.8884 0.8693
+purchase NMAE? 0.8794 0.8570
+amount Spearman? 0.2444 0.2547?
+Gini? 0.8691 0.8749?
+)s(
+hcopE
+reP
+emiT
+gniniarT
+Figure7:EfficiencyAnalysisonKuaiRanddataset.
+C.3 ParametersSensitivity
+Weconducttheparametersensitivityonthetwocriticalhyperpa-
+rametersinthegradientprocessofHTLNet,i.e.? and?,whichaf-
+fectstheoptimizationstrategy.TheresultsontheKuaiRanddataset
+areshowninFigure8.
+InFigure8,wevariestheboth? and? intherange [1??5,1]
+withthestepof10.Overall,increasingboth? and? willimprove
+theperformanceatthebeginning,buttoolargeavaluewilldegrade
+theperformance.However,theeffectof?islesssensitivecompared
+with?.Wespeculatethatthegradientsofthecoretargetmagni-
+tudedifferfromprecedingtargetsinacertainvalue,farwayfrom
+whichwillbedetrimentaltothecoretargetperformance.While?
+controllingthedirectionwillbesmootherinthetuningprocess.

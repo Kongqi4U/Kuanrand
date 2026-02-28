@@ -1,0 +1,809 @@
+=== D2Co ===
+-- page 7 --
+UncoveringUserInterestfromBiasedandNoisedWatchTime
+inVideoRecommendation RecSys?23,September18?22,2023,Singapore,Singapore
+Table1:Statisticsofthedatasetsadoptedinthisstudy Specifically, we use the classical linear recommendation model
+FM[19],theclassicaldeeprecommendationmodelDeepFM[12]
+Dataset #Users #Videos #Interactions DurationRanges(s) andthestate-of-the-artrecommendationmodelAutoInt[22]as
+KuaiRand 26,988 6,598 1,266,560 [5,240] ourbackbonerecommendationmodel.
+WeChat 20,000 96,418 7,310,108 [5,60]
+Moreover,consideringthattheexistingbaselinesoverlookthe
+noisywatching,weequipthosebaselineswithdenoisecapability
+via data post-processing. Specifically, we treat all samples with
+5 EXPERIMENTSANDRESULTS
+less than 5 seconds of watch time as 0 values after calculating
+5.1 Experimentalsetting thevalueofbaselinelabels.Thissimplepost-processingdivides
+5.1.1 Datasets. ForevaluatingtheperformanceofproposedD2Co, thenoisesamplesbythresholdsothatthebaselineshavedenoise
+weutilizetwopublicreal-worlddatasets:WeChat1andKuaiRand2. capability,andtheyaredenotedasPCR-denoise,D2Q-denoise,
+Theyarerespectivelycollectedfromtwolargemicro-videoplat- andWTG-denoise.
+forms,WechatChannelsandKuaishou.Welisttheirstatisticinfor-
+mationinTable1.Thedetailsofthesetwodatasetsareasfollows: 5.1.4 ImplementationDetails. Weimplementallthebackbones
+withpytorch-fm3,anopen-sourcelibraryforfactorizationmachine
+WeChat.ThisdatasetisreleasedbyWeChatBigDataChallenge
+models.WeemployBinaryCrossEntropyLossforallbaselinesand
+2021,containingtheWechatChannelslogswithintwoweeks.Fol-
+ourmethodsforfaircomparisons.Inparticular,wetransformWTG
+lowingthepracticein[39],wesplitthedataintothefirst10days,
+themiddle2days,andthelast2daysastraining,validation,andtest
+intoprobabilityviathecumulativedensityfunction?(?)ofstandard
+Gaussiandistribution.ForD2Co(A)andD2Co(S),wecliptheirvalue
+set.Theadoptedinputfeaturesincludeuserid,feedid,device,authorid,
+bgm_song_id,bgm_singer_id,user_type,like,read_comment,forward.
+intotheinterval[0,1].ForD2Q,thegroupnumberissetto60in
+KuaiRandand30inWeChat.WeutilizeAdamastheoptimizerand
+KuaiRand[9].KuaiRandisanewlyreleasedsequentialrecom-
+settheinitiallearningrateas0.001.Thebatchsizeissetas512.For
+mendationdatasetcollectedfromKuaiShou.Assuggestedin[9],we
+allthebackbonemodels,wesettheirlatentembeddingdimension
+utilizedoneofthesubsetsKuaiRand-pureinthisstudy.Tomitigate
+to10.Forallmethodswithneuralnetworks,thehiddenunitsare
+thesparsityproblem,weselecteddatafromwhichthevideodura-
+setto64whilethedro
+-- page 8 --
+RecSys?23,September18?22,2023,Singapore,Singapore HaiyuanZhaoetal.
+2
+Table2:TherecommendationperformanceofD CoandotherbaselinesinKuaiRandandWeChat.Boldfacemeansthebest
+performedmethods(excludingOracle),whileunderlinemeansthesecondbestperformedmethods,superscripts?meansthe
+significancecomparedtothesecondbestperformedmethodswith? <0.05ofone-tailed?-test.
+KuaiRand WeChat
+Backbone Methods GAUC nDCG@1 nDCG@3 nDCG@5 GAUC nDCG@1 nDCG@3 nDCG@5
+WatchTime 0.584 0.402 0.461 0.501 0.506 0.538 0.542 0.547
+PCR 0.626 0.432 0.482 0.517 0.532 0.557 0.560 0.565
+PCR-denoise 0.636 0.437 0.487 0.521 0.532 0.560 0.563 0.567
+D2Q 0.628 0.433 0.484 0.519 0.533 0.546 0.553 0.560
+D2Q-denoise 0.641 0.441 0.490 0.524 0.538 0.559 0.563 0.569
+FM
+WTG 0.635 0.437 0.486 0.520 0.541 0.556 0.562 0.569
+WTG-denoise 0.645 0.442 0.491 0.525 0.545 0.564 0.567 0.572
+D2Co(A) 0.650 0.446 0.493 0.527 0.551 0.577 0.578 0.583
+D2Co(S) 0.653? 0.451? 0.497? 0.530 0.556? 0.581? 0.586? 0.590?
+Oracle 0.664 0.456 0.502 0.535 0.556 0.585 0.587 0.590
+WatchTime 0.593 0.402 0.464 0.503 0.506 0.554 0.555 0.560
+PCR 0.628 0.435 0.483 0.518 0.531 0.559 0.562 0.568
+PCR-denoise 0.637 0.440 0.488 0.523 0.532 0.559 0.562 0.569
+D2Q 0.635 0.437 0.489 0.522 0.532 0.550 0.554 0.562
+D2Q-denoise 0.642 0.443 0.492 0.525 0.537 0.564 0.565 0.572
+DeepFM
+WTG 0.635 0.436 0.486 0.520 0.542 0.561 0.564 0.571
+WTG-denoise 0.647 0.444 0.493 0.526 0.544 0.571 0.570 0.577
+D2Co(A) 0.653 0.447 0.496 0.528 0.551 0.574 0.576 0.583
+D2Co(S) 0.656? 0.451? 0.499? 0.532 0.555? 0.587? 0.587? 0.593?
+Oracle 0.666 0.459 0.505 0.537 0.556 0.583 0.585 0.591
+WatchTime 0.592 0.398 0.461 0.501 0.506 0.559 0.557 0.562
+PCR 0.624 0.429 0.480 0.515 0.532 0.555 0.559 0.567
+PCR-denoise 0.639 0.441 0.489 0.524 0.533 0.561 0.563 0.570
+D2Q 0.633 0.436 0.486 0.521 0.535 0.553 0.556 0.564
+D2Q-denoise 0.641 0.438 0.490 0.524 0.539 0.563 0.566 0.573
+AutoInt
+WTG 0.637 0.437 0.487 0.521 0.544 0.562 0.563 0.570
+WTG-denoise 0.645 0.441 0.491 0.525 0.547 0.569 0.571 0.578
+D2Co(A) 0.653 0.448 0.496 0.529 0.551 0.575 0.578 0.585
+D2Co(S) 0.658? 0.453? 0.499? 0.532? 0.556? 0.581? 0.586? 0.593?
+Oracle 0.665 0.459 0.502 0.536 0.557 0.585 0.587 0.594
+D2Co(S)andoriginalbaselinesinKuaiRanddataset.Therefore,we errorcausedbydurationbiasisadecreasingcurve.Thisindicates
+canconcludethatdurationbiasismoreharmfulthannoisywatch- thatthedurationbiasdominatestheoverallerrorofwatchtime
+ingintheKuaiRanddataset.Incontrast,thegapbetweenoriginal inshort-durationintervalsofWeChat.However,inlong-dura
+-- page 9 --
+UncoveringUserInterestfromBiasedandNoisedWatchTime
+inVideoRecommendation RecSys?23,September18?22,2023,Singapore,Singapore
+0.4
+0.3
+0.2
+0.1
+0.0
+0 50 100 150 200 250
+Duration(s)
+rorrE
+Bias-caused error
+Noise-caused error 0.4
+0.2
+0.0
+20 40 60
+Duration(s)
+(a)KuaiRand
+rorrE
+Bias-caused error
+Noise-caused error
+(b)WeChat
+Figure5:Thecurveofthemeanerrorcausedbydurationbiasandnoisywatchingwiththegrowthofduration,w.r.tKuaiRand
+andWeChatdatasets.
+2
+Table3:ThenDCG@1ofD Coandotherbaselinesinthreeequalfrequencydurationrange.Boldfacemeansthebestperformed
+methods(excludingOracle),whileunderlinemeansthesecondbestperformedmethods,superscripts?meansthesignificance
+comparedtothesecondbestperformedmethodswith? <0.05ofone-tailed?-test.Thebackbonerecommendationmodelis
+DeepFM.
+Dataset DurationRange WatchTime PCR D2Q WTG D2Co(A) D2Co(S) Oracle
+(0,32] 0.380 0.389(+32.7%) 0.391(+36.4%) 0.391(+36.8%) 0.397(+58.5%)? 0.397(+58.3%) 0.409
+KuaiRand (32,94] 0.394 0.398(+20.6%) 0.406(+67.6%) 0.402(+46.9%) 0.409(+86.9%) 0.411(+99.3%) 0.411
+(94,240] 0.371 0.374(+19.1%) 0.373(+10.0%) 0.375(+20.0%) 0.382(+58.6%) 0.389(+92.9%)? 0.390
+(0,16] 0.554 0.573(+57.0%) 0.565(+31.6%) 0.569(+44.2%) 0.579(+74.3%) 0.591(+108.9%)? 0.588
+WeChat (16,42] 0.549 0.555(+28.4%) 0.545(-16.1%) 0.554(+22.9%) 0.568(+85.6%) 0.569(+91.5%)? 0.571
+(42,60] 0.548 0.546(-20.3%) 0.544(-35.4%) 0.548(-4.8%) 0.556(+61.5%) 0.558(+70.7%)? 0.561
+biasinshortdurationandnoisywatchinginlongduration,sothe at adjacent timesand the less specificthe bias and noise terms
+resultsonWeChatindicatethatourproposedD2Cohastheability themselves.Theotheristhesensitivitycontrolterm?ofsensitivity-
+tomitigatethenoisywatching,thusoutperformotherbaselinesin controlledcorrectioninEq(12).Thelargertheabsolutevalueof
+alargemarginonthelongdurationvideosofWeChat. ?,thegreaterthedecreaseinsensitivityofthecorrespondingbias
+andnoiseparameter,butthesmallertheunbiasednessofestimated
+5.4 TheEffectivenessofSensitivityControl userinterest.Inmostcases,? issettoaverysmallvalue.Both?
+InTheorem3,wearguethatthesensitivityof?+and??produces and? areessentialforimprovingtheperformanceofD2Co.Fig.7
+? ?
+differenthazardsfordifferentdatasets,andoursensitivitycontrol illustrate the performance change of FM, DeepFM and AutoInt
+correctionreducesthesensitivitybycontrollingthecorrespond- withdifferentvaluesof? and?.Thefigureindicatesthatdifferent
+ingsensitiveparametersindifferentdatasets.ForKuaiRand,ithas backbonerecommendationmodelsmayhavedifferentreactionsto
+manyrecordsofthelongwatchti
+-- page 10 --
+RecSys?23,September18?22,2023,Singapore,Singapore HaiyuanZhaoetal.
+0.66
+0.65
+0.64
+0.63
+0.62
+(0,32] (32,94](94,240]
+Duration Range(s)
+CUAG
+FM
+0.66
+D2Co(A)
+D2Co(S)
+0.65
+0.64
+0.63
+0.62
+(0,32] (32,94](94,240]
+Duration Range(s)
+CUAG
+DeepFM
+0.66
+D2Co(A)
+D2Co(S)
+0.65
+0.64
+0.63
+0.62
+(0,32] (32,94](94,240]
+Duration Range(s)
+CUAG
+AutoInt
+0.56
+D2Co(A)
+D2Co(S)
+0.55
+0.54
+0.53
+0.52
+(0,16] (16,42] (42,60]
+Duration Range(s)
+CUAG
+FM
+0.56
+D2Co(A)
+D2Co(S)
+0.55
+0.54
+0.53
+0.52
+(0,16] (16,42] (42,60]
+Duration Range(s)
+CUAG
+DeepFM
+0.56
+D2Co(A)
+D2Co(S)
+0.55
+0.54
+0.53
+0.52
+(0,16] (16,42] (42,60]
+Duration Range(s)
+CUAG
+AutoInt
+D2Co(A)
+D2Co(S)
+Figure6:TheeffectofsensitivitycontrolinDeCo,w.r.tdifferentbackbonemodels.Leftthree:KuaiRand;Rightthree:WeChat.
+-0.09 -0.07 -0.05 -0.02 -0.01
+?
+T
+1
+2
+3
+4
+5
+FM
+0.650 0.651 0.652 0.651 0.650 0.6530
+0.653 0.653 0.653 0.653 0.651 0.6525
+0.6520
+0.652 0.653 0.653 0.652 0.652
+0.6515
+0.652 0.653 0.652 0.653 0.652 0.6510
+0.650 0.651 0.652 0.652 0.650 0.6505
+-0.09 -0.07 -0.05 -0.02 -0.01
+?
+(a)FM
+T
+1
+2
+3
+4
+5
+DFM
+0.652 0.653 0.654 0.653 0.651 0.656
+0.655
+0.654 0.654 0.657 0.654 0.653
+0.654
+0.654 0.655 0.656 0.654 0.653 0.653
+0.652 0.650 0.655 0.656 0.655 0.654 0.651
+0.649 0.649 0.650 0.653 0.653 0.650
+-0.09 -0.07 -0.05 -0.02 -0.01
+?
+(b)DeepFM
+T
+1
+2
+3
+4
+5
+AutoInt
+0.651 0.651 0.651 0.649 0.649 0.657 0.656
+0.652 0.654 0.657 0.656 0.650 0.655
+0.654
+0.653 0.653 0.654 0.653 0.654 0.653
+0.653 0.653 0.655 0.655 0.654 0.652 0.651
+0.651 0.652 0.652 0.654 0.651 0.650
+0.649
+(c)AutoInt
+2
+Figure7:Hyper-parametersensitivityofD Co(S)w.r.t.differentbackbonesinKuaiRand.Eachcelldenotesthecorresponding
+GAUC.
+2
+Table4:Relativeimprovement(%)ofD Co(S)toproductbaselinefromonlineA/Btesting
+Day1 Day2 Day3 Day4 Day5 Day6 Day7 Average
+Impression 4.60% 6.39% 5.06% 4.49% 7.30% 5.15% 4.90% 5.41%
+VV 7.70% 8.71% 8.19% 7.58% 11.70% 8.55% 6.04% 8.35%
+MWT 1.91% 2.32% 1.36% -4.00% 0.62% -0.46% 7.43% 1.31%
+PCR 4.72% 5.37% 3.88% 4.58% 5.09% 5.47% 4.57% 4.81%
+CTR 2.95% 3.10% 3.00% 2.95% 4.08% 3.24% 1.08% 2.92%
+thebaselinebyalargemargin.OneexceptionistheMWT,which A DETAILEDANALYSISOFCURRENTMETHODS
+fluctuatesgreatlyinourA/Btesting.Theremarkableonlineim- Thissectionshowsthedetailedanalysisoftheassumptionsforthe
+provementsdemonstratetheeffectivenessofourproposedD2Co
+methodsinSection3.3.
+inuncoveringuserinterestfrombiasedandnoisedwatchtime.
+A.1 TheassumptionofPCR
+WecanfurtherrewritePCRas:
+6 CONCLUSION
+Inthisstudy,weaimtodiscoveruserinterestbywatchtime.Due
+totheeffectofvideoduration,thewatchtimesuffer
+-- page 11 --
+UncoveringUserInterestfromBiasedandNoisedWatchTime
+inVideoRecommendation RecSys?23,September18?22,2023,Singapore,Singapore
+A.2 TheassumptionofWTG [4] StephenBonnerandFlavianVasile.2018.CausalEmbeddingsforRecommen-
+WecanfurtherrewriteWTGas:
+dation(RecSys?18).AssociationforComputingMachinery,NewYork,NY,USA,
+104?112. https://doi.org/10.1145/3240323.3240360
+?WTG =
+??? ?(?)
+=
+(?
+?
++??
+?
+?)??
+x
++?
+?
+??(?
+?
++??
+?
+?)? ?(?)??
+?
+? [5] M
+ing
+ou
+I
+x
+n
+i
+t
+a
+e
+n
+ra
+g
+c
+C
+ti
+h
+o
+e
+n
+n
+a
+,
+l
+C
+O
+h
+b
+e
+s
+n
+er
+g
+v
+h
+a
+a
+t
+o
+io
+L
+n
+iu
+E
+,
+m
+Ji
+b
+an
+ed
+li
+d
+n
+i
+g
+ng
+Su
+f
+n
+o
+,
+r
+a
+C
+n
+o
+d
+u
+S
+n
+t
+t
+e
+e
+v
+r
+e
+fa
+n
+c
+C
+tu
+.H
+al
+.
+L
+H
+e
+o
+a
+i
+r
+.
+n
+2
+i
+0
+n
+2
+g
+1
+t
+.
+o
+A
+R
+d
+a
+a
+n
+p
+k
+t-
+.
+x ? ?(?) (?
+?
++??
+?
+?)? ?(?) InProceedingsofthe44thInternationalACMSIGIRConferenceonResearchand
+=
+??
+x
+?? ?(?)
+,
+D
+so
+e
+c
+v
+i
+e
+a
+l
+t
+o
+i
+p
+o
+m
+n
+e
+f
+n
+o
+t
+r
+i
+C
+n
+o
+I
+m
+nf
+p
+o
+u
+rm
+tin
+at
+g
+io
+M
+n
+a
+R
+c
+e
+h
+tr
+in
+ie
+e
+v
+r
+a
+y
+l
+,
+(
+N
+V
+e
+ir
+w
+tu
+Y
+al
+or
+E
+k
+v
+,
+e
+N
+nt
+Y
+,
+,
+C
+U
+a
+S
+n
+A
+ad
+,
+a
+2
+)
+8
+(
+5
+S
+?
+IG
+29
+IR
+4.
+?21
+h
+).
+tt
+A
+p
+s
+s
+-
+:
+? ?(?) //doi.org/10.1145/3404835.3462901
+[6] Heng-TzeCheng,LeventKoc,JeremiahHarmsen,TalShaked,TusharChandra,
+where? ?(?) and? ?(?) arethemeanuserinterestandstandard HrishiAradhye,GlenAnderson,GregCorrado,WeiChai,MustafaIspir,Rohan
+deviationofuserinterestinthevideogroupwithduration?,re- Anil,ZakariaHaque,LichanHong,VihanJain,XiaobingLiu,andHemalShah.
+2016.Wide&DeepLearningforRecommenderSystems.InProceedingsofthe
+spectively.Thenwehave: 1stWorkshoponDeepLearningforRecommenderSystems(Boston,MA,USA)
+??,? ??, ?? x? ?? ?(? ?) > ?? x? ?? ?(? ?) ??? >?? , ( h D tt L p R s S :// 2 d 0 o 1 i 6 .o ). r A g/ s 1 s 0 o . c 1 i 1 a 4 t 5 io /2 n 9 f 8 o 8 r 4 C 50 o . m 29 p 8 u 8 t 4 i 5 n 4 gMachinery,NewYork,NY,USA,7?10.
+? ?(? ?) ? ?(? ?) xi xj [7] PaulCovington,JayAdams,andEmreSargin.2016. DeepNeuralNetworks
+forYouTubeRecommendations.InProceedingsofthe10thACMConferenceon
+???.? ?(? ?)=? ?(? ?)?? ?(? ?)=? ?(? ?) RecommenderSystems(Boston,Massachusetts,USA)(RecSys?16).Associationfor
+ComputingMachinery,NewYork,NY,USA,191?198. https://doi.org/10.1145/
+2959100.2959190
+A.3 TheassumptionofD2Q
+[8] JamesDavidson,BenjaminLiebald,JunningLiu,PalashNandy,TaylorVanVleet,
+WecanfurtherrewriteD2Qas: UllasGargi,SujoyGupta,YuHe,MikeLambert,BlakeLivingston,andDasarathi
+Sampath.2010.TheYouTubeVideoRecommendationSystem.InProceedingsof
+|D| theFourthACMConferenceonRecommenderSystems(Barcelona,Spain)(RecSys
+? x D2Q = |D|? | ? D ? | ?(?) = (cid:205) ? ? I | ( D ? | >? ?) [9] ? / C 1 / 0 d h 
+-- page 12 --
+RecSys?23,September18?22,2023,Singapore,Singapore HaiyuanZhaoetal.
+[20] YutaSaito,SuguruYaginuma,YutaNishino,HayatoSakata,andKazuhideNakata. RecommendationofMicro-Video.InProceedingsofthe27thACMInternational
+2020.UnbiasedRecommenderLearningfromMissing-Not-At-RandomImplicit ConferenceonMultimedia(Nice,France)(MM?19).AssociationforComputing
+Feedback.InProceedingsofthe13thInternationalConferenceonWebSearchand Machinery,NewYork,NY,USA,1437?1445. https://doi.org/10.1145/3343031.
+DataMining(Houston,TX,USA)(WSDM?20).AssociationforComputingMa- 3351034
+chinery,NewYork,NY,USA,501?509. https://doi.org/10.1145/3336191.3371783 [31] PengWu,HaoxuanLi,YuhaoDeng,WenjieHu,QuanyuDai,ZhenhuaDong,
+[21] TobiasSchnabel,AdithSwaminathan,AshudeepSingh,NavinChandak,and JieSun,RuiZhang,andXiao-HuaZhou.2022. OntheOpportunityofCausal
+ThorstenJoachims.2016.Recommendationsastreatments:Debiasinglearning LearninginRecommendationSystems:Foundation,Estimation,Predictionand
+andevaluation.Ininternationalconferenceonmachinelearning.PMLR,1670? Challenges.InProceedingsoftheThirty-FirstInternationalJointConferenceon
+1679. ArtificialIntelligence,IJCAI-22.5646?5653. SurveyTrack.
+[22] WeipingSong,ChenceShi,ZhipingXiao,ZhijianDuan,YewenXu,MingZhang, [32] SiqiWu,Marian-AndreiRizoiu,andLexingXie.2018.Beyondviews:Measur-
+andJianTang.2019. AutoInt:AutomaticFeatureInteractionLearningvia ingandpredictingengagementinonlinevideos.InTwelfthinternationalAAAI
+Self-AttentiveNeuralNetworks.InProceedingsofthe28thACMInternational conferenceonwebandsocialmedia.
+ConferenceonInformationandKnowledgeManagement(Beijing,China)(CIKM [33] XingYi,LiangjieHong,ErhengZhong,NanthanNanLiu,andSujuRajan.2014.
+?19).AssociationforComputingMachinery,NewYork,NY,USA,1161?1170. BeyondClicks:DwellTimeforPersonalization(RecSys?14).Associationfor
+https://doi.org/10.1145/3357384.3357925 ComputingMachinery,NewYork,NY,USA,113?120. https://doi.org/10.1145/
+[23] PengWang,YunshengJiang,ChunxuXu,andXiaohuiXie.2019.Overviewof 2645710.2645724
+Content-BasedClick-ThroughRatePredictionChallengeforVideoRecommen- [34] BowenYuan,YaxuLiu,Jui-YangHsia,ZhenhuaDong,andChih-JenLin.2020.Un-
+dation(MM?19).AssociationforComputingMachinery,NewYork,NY,USA, biasedAdClickPredictionforPosition-AwareAdvertisingSystems.InFourteenth
+2593?2596. https://doi.org/10.1145/3343031.3356085 ACMConferenceonRecommenderSystems(VirtualEvent,Brazil)(RecSys?20).
+[24] TianxinWang,JingwuChen,FuzhenZhuang,LeyuLin,FengXia,LihuanDu,and ACM,NewYork,NY,USA,368?377. https://doi.org/10.1145/3
+=== CQE ===
+-- page 6 --
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Trovatoetal.
+Table1:ConservativeEstimation?senhancementsinactive Table3:PredictionperformanceacrossdifferentIQRranges
+daysandactiveusers.Aboldfacemeansastatisticallysignif- inonlineenvironment
+icantresult(p-value<5%).
+IQRRange UAUC MAE SampleRatio
+Activedays ActiveUsers [0.0,0.1] 0.721 0.105 0.077
++0.033% +0.031% [0.1,0.2] 0.693 0.148 0.226
+[0.2,0.4] 0.631 0.197 0.543
+[0.4,0.5] 0.573 0.266 0.134
+Table2:ComparisonbetweenCQEStrategiesandbaseline [0.5,1.0] 0.536 0.305 0.020
+online.Aboldfacemeansastatisticallysignificantresult(p-
+value<5%).
+Table4:Predictionperformanceacrossuseractivitylevelsin
+onlineenvironment
+Strategy WatchTime PlayCount
+ConservativeEstimation +0.008% +0.346% UserActivityLevel IQR UAUC MAE
+DynamicQuantileCombination +0.106% +0.177% LowActivity 0.289 0.620 0.200
+ConditionalExpectation +0.165% -0.088% MediumActivity 0.274 0.634 0.195
+HighActivity 0.273 0.643 0.193
+(1) Average Watch Time per User: This core metric directly
+measuresuserengagementbyquantifyingtheaveragetime ? CSEprovidesabalancedapproach,improvingallmetricsandpar-
+usersspendwatchingrecommendedvideos. ticularlyexcellingatencouragingbroaderplatforminteraction
+(2) TotalPlayCount:Thismetricaccountsforthecumulative anduserretention.
+numberofvideoplaysacrossallusers,reflectingthefrequency ? DQCoffersamiddleground,improvingbothdepthandbreadth
+ofuserinteractionswiththerecommendedcontent. ofengagementwhileenhancingcontentdiversity.
+(3) ActiveDaysperUser:Thismetricmeasuresthenumberof ? CDEexcelsatdeepeninguserengagementwithindividualcon-
+daysusersengagewiththeplatform,indicatinguserretention. tentpieces.
+(4) Active Users per Day: This metric represents the number
+Thechoicebetweenthesestrategieswoulddependonspecific
+ofuniqueuserswhointeractwiththeplatform,reflectingthe
+platformgoals,suchasprioritizingdeepengagement,broadinterac-
+system?sabilitytomaintainandgrowitsuserbase.
+tion,userretention,orcontentdiversity.Moreover,thesestrategies
+couldpotentiallybecombinedordynamicallyappliedbasedonuser
+4.1.2 ExperimentResults(RQ1). Table2andTable1summarize
+segmentsorcontenttypestooptimizeoverallsystemperformance.
+theperformanceoftheCQEstrategiesrelativetothebaseline:
+ConservativeEstimation(CSE):CSEyieldedabalancedim-
+4.2 DistributionCharacteristicsAnalysis
+provementacrossallmetrics.Itachievedamodest0.008%increase
+Toprovidedeeperinsightsintothenatureofwatchtimeuncertainty
+in"AverageWatchTimeperUser"whilesimultaneouslyboosting
+andvalidateourapproach?sapp
+-- page 7 --
+ConditionalQuantileEstimationforUncertainWatchTimeinShort-VideoRecommendation Conferenceacronym?XX,June03?05,2018,Woodstock,NY
+0.175
+0.150
+0.125
+0.100
+0.075
+0.050
+1 2 3 4 5 6 7 8
+Day
+)%(tnemevorpmI
+evitaleR
+dataset,eachiteminthesessionisusedasasinglefeatureforinput.
+Kuaishoudatasetcontains7,176users,10,728items,and12,530,806
+impressions;andCIKM16datasetcontains310,302sessions,and
+122,991itemsandtheaveragelengthofeachsessionis3.981.
+Metrics.Weusedtwometricstoevaluatethemodel?sperfor-
+mance:MeanAverageError(MAE)andXAUC[31].
+? MAE:Thismetricisatypicalmeasurementtoassesstheaccuracy
+oftheregression.Denotethepredictionas??andthetruewatch
+Diversity Metric A timeas?,
+Diversity Metric B
+?
+1 ??
+MAE= ???? ???. (9)
+?
+Figure3:ThediversityperformancesofCQEDQCcompared
+?=1
+withbaselineonline. ? XAUC:Itevaluatesifthepredictionsoftwosamplesareinthe
+sameorderastheirtruewatchtime.Italignswellwiththerank-
+inherentpredictionuncertainty,underscoringtheuniversalneed ingnatureofrecommendationsystems.Inpractice,therelative
+forourdistribution-awareapproachregardlessofuserengagement orderofpredictionsoftenmattersmorethantheirabsolutevalues,
+level. makingXAUCparticularlyrelevanttoourresearchgoals.
+Thisempiricalevidencefromonlinedatastronglysupportsour Baselines.Sixstate-of-the-artmethodsforwatchtimepredic-
+quantile-basedframeworkandprovidesadditionaljustificationfor tionwereselectedforcomparison,includingWLR[4],D2Q[31],
+thethreeinferencestrategiesintroducedinSection3,eachdesigned OR[16],TPM[12],DML[32]andCREAD[22].Theresultsofthe
+tohandledifferentaspectsofpredictionuncertainty. firstfourmethodsaresourcedfromtheTPMpaper,whilethelatter
+twoarebasedonourownreimplementations,astheirofficialcode
+4.3 OfflineExperiments(RQ2andRQ3)
+isnotpubliclyavailable.
+WhileouronlineA/Btestsdemonstratedthepracticalimpactof
+4.3.2 UserInterestPrediction. Thistaskaccountsforvideodura-
+CQEinreal-worldscenarios,offlineexperimentsallowustocon-
+tionbiastoextractuserinterestfromwatchtime.Bydoingso,we
+ductmorecontrolledanddetailedanalysesofourapproach.Our
+considernotjusthowlongauserspentwatchingavideo,butalso
+offlineexperimentsfocusontwocloselyrelatedtasks:watchtime
+howthistimerelatestothetotalvideolength,thusmoreaccurately
+predictionanduserinterestprediction.Together,thesetaskspro-
+reflectingtheuser?struelevelofinterest.
+videacomprehensiveperspectiveforevaluatingtheeffectiveness
+FollowingD2Co[34],indetail,wedefinetheuserinterestfora
+oftheCQEframeworkinrecommendationsystems.
+givenuser-videopair(?,?)as:
+Watch time pr
+-- page 8 --
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Trovatoetal.
+Table5:ComparisonofCQEwithothermethodsacrossdifferentbackbonesintheuserinterestpredictiontask.Additional
+results for the DCNV2 backbone are provided in Appendix A. Boldface highlights the best-performing method for each
+backbone.
+KuaiRand WeChat
+Backbone Method
+GAUC nDCG@1 nDCG@3 nDCG@5 GAUC nDCG@1 nDCG@3 nDCG@5
+PCR+MSE 0.592 0.411 0.465 0.502 0.537 0.565 0.572 0.578
+PCR+CE 0.635 0.435 0.486 0.521 0.553 0.584 0.586 0.591
+PCR+CQECDE(Ours) 0.638 0.438 0.488 0.523 0.593 0.654 0.649 0.649
+WTG+MSE 0.601 0.417 0.470 0.506 0.537 0.578 0.579 0.585
+DeepFM WTG+CE 0.647 0.440 0.491 0.526 0.545 0.565 0.569 0.576
+WTG+CQECDE(Ours) 0.654 0.444 0.495 0.529 0.577 0.621 0.622 0.625
+D2Co+MSE 0.606 0.416 0.473 0.509 0.528 0.578 0.577 0.580
+D2Co+CE 0.656 0.447 0.496 0.530 0.531 0.570 0.571 0.576
+D2Co+CQECDE(Ours) 0.662 0.452 0.500 0.533 0.557 0.635 0.626 0.625
+PCR+MSE 0.595 0.414 0.467 0.503 0.536 0.565 0.572 0.578
+PCR+CE 0.639 0.437 0.488 0.522 0.554 0.579 0.583 0.588
+PCR+CQECDE(Ours) 0.640 0.441 0.489 0.524 0.593 0.655 0.649 0.649
+WTG+MSE 0.602 0.419 0.470 0.507 0.536 0.568 0.573 0.578
+AutoInt WTG+CE 0.648 0.441 0.492 0.526 0.546 0.563 0.570 0.576
+WTG+CQECDE(Ours) 0.652 0.448 0.495 0.528 0.576 0.631 0.625 0.627
+D2Co+MSE 0.610 0.420 0.474 0.510 0.527 0.582 0.580 0.583
+D2Co+CE 0.658 0.447 0.497 0.531 0.531 0.570 0.571 0.576
+D2Co+CQECDE(Ours) 0.661 0.455 0.500 0.534 0.557 0.635 0.626 0.624
+? GAUC:thismetriciscalculatedbyweightedaveragingtheArea Table 6: Comparison between CQE and other approaches
+UndertheROCCurve(AUC)acrossdifferentusergroups,reflect- in watch-time prediction task. Boldface means the best-
+ingthemodel?sabilitytorankitemsaccurately. performedmethods.
+? nDCG@k:thismetricmeasuresthegainofarecommendationlist
+basedontherelevanceofitemsandtheirpositionsuptothekth Kuaishou CIKM16
+Methods
+rank,offeringinsightintothequalityofthetoprecommended MAE XAUC MAE XAUC
+itemsandtheirordering.
+WLR 6.047 0.525 0.998 0.672
+Baselines.Weusedtheweightedbinarycross-entropylossde-
+D2Q 5.426 0.565 0.899 0.661
+finedinD2CoandMeanSquaredLoss(MSE)asourbaseline.The
+OR 5.321 0.558 0.918 0.664
+binarycross-entropylossisdefinedas
+TPM 4.741 0.599 0.884 0.676
+L?? =??log[?(?(?))]?(1??)log[1??(?(?)), (11) DML 4.455 0.607 0.829 0.693
+CREAD 4.458 0.608 0.831 0.691
+where?isthesigmoidfunctionand? istheuser?sinterestdefined CQECDE(Ours) 4.437 0.610 0.823 0.694
+byPCR(PlayCompletionRate),WTG(WatchTimeGain)[35]or
+D2Co(DebiasedandDenoisedwatchtimeCo
+-- page 9 --
+ConditionalQuantileEstimationforUncertainWatchTimeinShort-VideoRecommendation Conferenceacronym?XX,June03?05,2018,Woodstock,NY
+0.695
+0.694
+0.693
+0.692
+0.691
+0.690
+0 100 200 300 400 500
+Quantile Number
+CUAX
+CQECDE
+Figure4:TheperformancesofCQECDEwithvariousnumber
+ofquantilesinCIKM16Datasetforpredictingwatchtime.
+0.665
+0.660
+0.655
+0.650
+0.645
+0.640
+0 100 200 300 400 500
+Quantile Number
+CUAG
+5 Conclusion
+In this paper, we propose the Conditional Quantile Estimation
+(CQE)frameworktomodeltheuncertaintyinwatch-timepredic-
+tionforshort-videorecommendation.Unliketraditionalmethods
+thatestimateasingleexpectedwatchtime,CQEcapturestheen-
+tireconditionaldistributionusingquantileregression,allowing
+formoreflexibleandpersonalizedrecommendations.Wefurther
+introducethreerecommendationstrategies?ConservativeEstima-
+tion(CSE),DynamicQuantileCombination(DQC),andConditional
+Expectation(CDE)?tailoredfordifferentscenarios.Extensiveof-
+flineexperimentsandlarge-scaleonlineA/Btestingdemonstrate
+CQE?seffectiveness,leadingtosignificantimprovementsinuser
+engagementmetricssuchasactivedaysandwatchtime.
+Forfuturework,weaimtoexploredynamicquantilecombina-
+tionwiththewholerangeofquantiles,integratemulti-modalfea-
+turestoimprovecontentunderstanding,andinvestigatereinforce-
+mentlearning-basedoptimizationforautomatedstrategyselection.
+Furtherresearchcanalsofocusonbiasmitigationtoenhancefair-
+nessinrecommendation.
+References
+[1] JAngrist,VChernozhukov,andIFern?ndez-Val.2004.QuantileRegressionunder
+Misspecification,withanApplicationtotheUSWageStructureNBERWorking
+PaperNo.10428.(2004).
+CQECDE [2] Hong-KyunBae,Yeon-ChangLee,KyungsikHan,andSang-WookKim.2023.A
+competition-awareapproachtoaccurateTVshowrecommendation.In2023IEEE
+39thInternationalConferenceonDataEngineering(ICDE).IEEE,2822?2834.
+[3] BrianS.CadeandBarryR.Noon.2003.Agentleintroductiontoquantileregres-
+sionforecologists.FrontiersinEcologyandtheEnvironment1,8(2003),412?420.
+Figure5:TheperformancesofCQECDEwithvariousnumber https://doi.org/10.2307/3868138
+ofquantilesinKuaiRandDatasetforpredictinguserinterest. [4] PaulCovington,JayAdams,andEmreSargin.2016. DeepNeuralNetworks
+forYouTubeRecommendations.InProceedingsofthe10thACMConferenceon
+RecommenderSystems,Boston,MA,USA,September15-19,2016,ShiladSen,Werner
+furtherconductanablationstudyonthenumberofquantiles? Geyer,JillFreyne,andPabloCastells(Eds.).ACM,191?198. https://doi.org/10.
+1145/2959100.2959190
+byvaryingitsvaluefrom1to500.Theoretically,larger? gener- [5] WillDabney,MarkRowland,MarcBelle
+-- page 10 --
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Trovatoetal.
+[13] ShangLiu,ZhenzhongChen,HongyiLiu,andXinghaiHu.2019. User-Video USA,August14-18,2022,AidongZhangandHuzefaRangwala(Eds.).ACM,
+Co-AttentionNetworkforPersonalizedMicro-videoRecommendation.InThe 4472?4481. https://doi.org/10.1145/3534678.3539092
+WorldWideWebConference,WWW2019,SanFrancisco,CA,USA,May13-17,2019, [32] YangZhang,YimengBai,JianxinChang,XiaoxueZang,SongLu,JingLu,Fuli
+LingLiu,RyenW.White,AminMantrach,FabrizioSilvestri,JulianJ.McAuley, Feng,YananNiu,andYangSong.2023. Leveragingwatch-timefeedbackfor
+RicardoBaeza-Yates,andLeilaZia(Eds.).ACM,3020?3026. https://doi.org/10. short-videorecommendations:Acausallabelingframework.InProceedingsofthe
+1145/3308558.3313513 32ndACMInternationalConferenceonInformationandKnowledgeManagement.
+[14] YiyuLiu,QianLiu,YuTian,ChangpingWang,YananNiu,YangSong,and 4952?4959.
+ChenliangLi.2021.Concept-AwareDenoisingGraphNeuralNetworkforMicro- [33] HaiyuanZhao,GuohaoCai,JiemingZhu,ZhenhuaDong,JunXu,andJi-Rong
+VideoRecommendation.InCIKM?21:The30thACMInternationalConferenceon Wen.2024.CounteractingDurationBiasinVideoRecommendationviaCoun-
+InformationandKnowledgeManagement,VirtualEvent,Queensland,Australia, terfactualWatchTime.CoRRabs/2406.07932(2024). https://doi.org/10.48550/
+November1-5,2021,GianlucaDemartini,GuidoZuccon,J.ShaneCulpepper, ARXIV.2406.07932arXiv:2406.07932
+ZiHuang,andHanghangTong(Eds.).ACM,1099?1108. https://doi.org/10.1145/ [34] HaiyuanZhao,LeiZhang,JunXu,GuohaoCai,ZhenhuaDong,andJi-RongWen.
+3459637.3482417 2023.UncoveringUserInterestfromBiasedandNoisedWatchTimeinVideo
+[15] NicolaiMeinshausen.2006.QuantileRegressionForests.J.Mach.Learn.Res.7 Recommendation.InProceedingsofthe17thACMConferenceonRecommender
+(2006),983?999. http://jmlr.org/papers/v7/meinshausen06a.html Systems,RecSys2023,Singapore,Singapore,September18-22,2023,JieZhang,
+[16] ZhenxingNiu,MoZhou,LeWang,XinboGao,andGangHua.2016. Ordinal LiChen,ShlomoBerkovsky,MinZhang,TommasoDiNoia,JustinBasilico,Luiz
+RegressionwithMultipleOutputCNNforAgeEstimation.In2016IEEEConference Pizzato,andYangSong(Eds.).ACM,528?539. https://doi.org/10.1145/3604915.
+onComputerVisionandPatternRecognition,CVPR2016,LasVegas,NV,USA,June 3608797
+27-30,2016.IEEEComputerSociety,4920?4928. https://doi.org/10.1109/CVPR. [35] YuZheng,ChenGao,JingtaoDing,LinglingYi,DepengJin,YongLi,andMeng
+2016.532 Wang.2022.DVR:Micro-VideoRecommendationOptimizingWatch-Time-Gain
+[17] G?borPetneh?zi.2021.QuantileconvolutionalneuralnetworksforVal
+-- page 11 --
+ConditionalQuantileEstimationforUncertainWatchTimeinShort-VideoRecommendation Conferenceacronym?XX,June03?05,2018,Woodstock,NY
+Table7:ComparisonbetweenCQEandothermethodsinuserinterestpredictiontaskwithbackboneDCNV2.Boldfacemeans
+thebest-performedmethods.
+KuaiRand WeChat
+Backbone Method
+GAUC nDCG@1 nDCG@3 nDCG@5 GAUC nDCG@1 nDCG@3 nDCG@5
+PCR+MSE 0.601 0.428 0.481 0.510 0.542 0.569 0.571 0.577
+PCR+CE 0.638 0.435 0.486 0.519 0.555 0.588 0.589 0.599
+PCR+CQECDE(Ours) 0.643 0.437 0.492 0.523 0.595 0.654 0.650 0.651
+WTG+MSE 0.601 0.418 0.469 0.508 0.539 0.571 0.577 0.587
+DCNV2 WTG+CE 0.649 0.443 0.495 0.528 0.558 0.560 0.569 0.579
+WTG+CQECDE(Ours) 0.652 0.449 0.497 0.530 0.586 0.637 0.638 0.640
+D2Co+MSE 0.620 0.431 0.481 0.525 0.525 0.561 0.568 0.571
+D2Co+CE 0.659 0.448 0.498 0.531 0.534 0.571 0.579 0.592
+D2Co+CQECDE(Ours) 0.663 0.455 0.502 0.533 0.565 0.638 0.621 0.625

@@ -1,0 +1,624 @@
+=== FILE: [华为]CounterfactualWT-反事实去偏.pdf ===
+Counteracting Duration Bias in Video Recommendation via
+Counterfactual Watch Time
+HaiyuanZhao? GuohaoCai? JiemingZhu
+SchoolofInformation HuaweiNoah?sArkLab HuaweiNoah?sArkLab
+RenminUniversityofChina Shenzhen,China Shenzhen,China
+Beijing,China caiguohao1@huawei.com jiemingzhu@ieee.org
+haiyuanzhao@ruc.edu.cn
+ZhenhuaDong JunXu? Ji-RongWen
+HuaweiNoah?sArkLab GaolingSchoolofArtificialIntelligence GaolingSchoolofArtificialIntelligence
+Shenzhen,China RenminUniversityofChina RenminUniversityofChina
+dongzhenhua@huawei.com Beijing,China Beijing,China
+junxu@ruc.edu.cn jrwen@ruc.edu.cn
+ABSTRACT CCSCONCEPTS
+Invideorecommendation,anongoingeffortistosatisfyusers?per- ?Informationsystems?Recommendersystems.
+sonalizedinformationneedsbyleveragingtheirloggedwatchtime.
+However,watchtimepredictionsuffersfromdurationbias,hinder- KEYWORDS
+ingitsabilitytoreflectusers?interestsaccurately.Existinglabel-
+videorecommendation,durationbias,usermodelling
+correctionapproachesattempttouncoveruserintereststhrough
+groupingandnormalizingobservedwatchtimeaccordingtovideo ACMReferenceFormat:
+duration.Althougheffectivetosomeextent,wefoundthatthese HaiyuanZhao,GuohaoCai,JiemingZhu,ZhenhuaDong,JunXu,andJi-
+approachesregardcompletelyplayedrecords(i.e.,auserwatches RongWen.2024.CounteractingDurationBiasinVideoRecommendation
+theentirevideo)asequallyhighinterest,whichdeviatesfromwhat
+viaCounterfactualWatchTime.InProceedingsofthe30thACMSIGKDD
+ConferenceonKnowledgeDiscoveryandDataMining(KDD?24),August
+weobservedonrealdatasets:usershavevariedexplicitfeedback
+25?29,2024,Barcelona,Spain.ACM,NewYork,NY,USA,12pages.https:
+proportionwhencompletelyplayingvideos.Inthispaper,wein- //doi.org/10.1145/3637528.3671817
+troducethecounterfactualwatchtime(CWT),thepotentialwatch
+timeauserwouldspendonthevideoifitsdurationissufficientl
+KDD?24,August25?29,2024,Barcelona,Spain HaiyuanZhaoetal.
+3.50
+3.25 3.00
+2.75
+2.50
+2.25
+2.00
+1.75
+1.500 50 100 150 200 250
+Duration(s)
+)1e1
+?(
+noitroporP
+1e1 4.4
+4.2
+4.0
+3.8
+3.6
+3.4
+3.2
+3.0 10 20 30 40 50 60
+Duration(s)
+(a)KuaiRand
+)2e1
+?(
+noitroporP
+showstheproportionofexplicitpositivefeedback(i.e.,likeandfor-
+1e2
+ward)receivedbythosecompletelyplayedrecords,groupedby
+thevideoduration.Inexistingmethods[49,53],sincetheuserhas
+fullywatchedthevideo,thesecompletelyplayedrecordsshould
+beconsideredasindicatingequallyhighinterest.However,Fig.1
+clearlyshowsthat,onbothtwodatasets,longercompletelyplayed
+videoshaveahigherproportionofpositivefeedback,eventhough
+(b)WeChat
+theshortvideosarealsocompletelyplayed.
+TheresultsinFig.1suggestthatevenifusershavewatchedthe
+Figure1:Users?explicitfeedbackproportionincompletely
+entirevideo,thesecompletelyplayedrecordsmayreflectvarying
+playedrecordsgroupedbyvideodurationof(a)KuaiRand
+levelsofinterest.Moreover,theshorterthevideoduration,the
+dataset(b)WeChatdataset.
+lowertheuserinterestlevelthatacompletelyplayedrecordcan
+represent,asitcorrespondstoalowerexplicitfeedbackproportion.
+Thisinspiresustoderiveanovelinterpretationoftheduration
+bias:Thereexistsapotentialwatchtimethatfaithfullyreflectsuser
+Video A Video A
+interest,whichistruncatedbythevideo?sduration,therebyresulting
+inadurationbias..AsillustratedinFigure2,let?sconsidertwousers,
+AandB,engagedinwatchingthesamevideowitha30sduration.
+User A User B Bothusershavecompletelyplayedthevideo,andtheirwatchtimes
+10s 20s 30s 10s 20s 30s ???
+arerecordedas30sinthelogdata.However,afterwatchingthe
+Observed Watch Time (30s) Observed Watch Time (30s)
+samevideo,UserBexhibitsahigherlevelofinterestthanUser
+Counterfactual Watch Time (30s) Counterfactual Watch Time (>30s) A, thus appearing to be left wanting more. W
+
+=== FILE: [华为]HierRec-多场景CTR.pdf ===
+Scenario-Aware Hierarchical Dynamic Network for Multi-Scenario
+Recommendation
+JingtongGao*1,BoChen*2,MenghuiZhu*2,XiangyuZhao1?,XiaopengLi1,
+YuhaoWang1,YichaoWang2,HuifengGuo2,RuimingTang2?
+1CityUniversityofHongKong
+2HuaweiNoah?sArkLab
+{jt.g,xiaopli2-c,yhwang25-c}@my.cityu.edu.hk,xianzhao@cityu.edu.hk,
+{chenbo116,zhumenghui1,wangyichao5,huifeng.guo,tangruiming}@huawei.com
+Abstract amongdifferentscenariosandimprovingthepredictionef-
+fectofoverallscenarios.
+Click-ThroughRate(CTR)predictionisafundamentaltech-
+nique in recommendation and advertising systems. Recent Thecorechallengeofmulti-scenariomodelingistopor-
+studies have shown that implementing multi-scenario rec- tray scenario similarities and differences accurately. Based
+ommendationscontributestostrengtheninginformationshar- on the different architectures, the existing multi-scenario
+ing and improving overall performance. However, exist- models can be divided into two categories: Tower-based
+ing multi-scenario models only consider coarse-grained ex- modelsandDynamicWeight(DW)models,whoseabstract
+plicit scenario modeling that depends on pre-defined sce- structures are depicted in the left part of Figure 1. Tower-
+narioidentificationfrommanualpriorrules,whichisbiased
+based models leverage a shared bottom network to model
+andsub-optimal.Toaddresstheselimitations,weproposea
+scenario-shared information, based on which several sub-
+Scenario-Aware Hierarchical Dynamic Network for Multi-
+towers are stacked to capture scenario-specific informa-
+ScenarioRecommendations(HierRec),whichperceivesim-
+tion(Shengetal.2021;Wangetal.2022).However,thede-
+plicit patterns adaptively and conducts explicit and implicit
+scenariomodelingjointly.Inparticular,HierRecdesignsaba- signofcompleteisolationbetweentowershindersthefine-
+sicscenario-or
+complicateddistribution;
+? Comprehensive experiments on two public benchmark
+datasetsandapplicationsonamainstreamonlineadvertis-
+ingplatformdemonstratethatHierRecoutperformsexist-
+ingmulti-scenariorecommendationmodelssignificantly.
+Method
+(a) Thenumberofsamples. (b) Click-ThroughRate.
+In this section, we first describe the problem formulation
+of the multi-scenario CTR prediction, and then provide an
+Figure 2: The number of samples and Click-Through Rate
+overviewofHierRecanddetailitskeycomponents.
+within an explicit scenario in the KuaiRand dataset. The
+widerflowintheSankeydiagramrepresentsalargernumber
+ProblemFormulation
+ofsamplesorahigherClick-ThroughRate.
+ConsideringatrainingdatasetD = {(x ,y )}|D| with|D|
+j j j=1
+of samples and the Click-Through Rate) within an explicit
+samples,wherex ={s,c ,...c ,...c }andy representthe
+j 1 i I j
+scenariovariesmarkedlyunderdifferentfeatures,especially
+featuresetandbinaryclicklabelofthej sample,respec-
+th
+for feature combinations. These features or feature combi-
+tively. Feature s represents the scenario feature that indi-
+nationsimplicitlyandmeticulouslydividethedataintovar-
+cateswhichscenariothesamplecomesfrombasedonsome
+ious sub-scenarios where the data distribution is closer in
+manual prior rules explicitly. Feature c represents the i
+i th
+somedimensions.Distinguishingandutilizingthesefeature-
+featureintotalI commonfeatures{c ,...c ,...c }.Thegoal
+1 i I
+based implicit patterns (referred to as implicit scenarios)
+oftheCTRprediction(Chengetal.2016;Guoetal.2017;
+forfine-grainedmodelingwouldthusgreatlyuncovermore
+Varnali 2021) in the multi-scenario setting (Wang et al.
+intricatecorrelationsamongdifferentsamples.However,ex-
+2022;Shengetal.2021;Yangetal.2022)istolearnamodel
+istingmulti-scenariomodels(Wangetal.2022)neglectthe
+y? =f(x )w
+
+=== FILE: [华为]NoOneLeftBehind-多标签CVR.pdf ===
+No One Left Behind: How to Exploit the Incomplete and Skewed
+Multi-Label Data for Conversion Rate Prediction
+QinglinJia? ZhaochengDu ChuhanWu
+jiaql@pku.edu.com zhaochengdu@huawei.com wuchuhan1@huawei.com
+PekingUniversity Noah?sArkLab,Huawei Noah?sArkLab,Huawei
+China China China
+HuifengGuo? RuimingTang ShutingShi
+huifeng.guo@huawei.com tangruiming@huawei.com MuyuZhang
+Noah?sArkLab,Huawei Noah?sArkLab,Huawei {shishuting2,zhangmuyu}@huawei.com
+China China HuaweiTechnologyCo.,Ltd.
+China
+Abstract CCSConcepts
+Inmostreal-worldonlineadvertisingsystems,advertiserstypically ?Informationsystems?Computationaladvertising;Rec-
+havediversecustomeracquisitiongoals.Acommonsolutionisto ommendersystems.
+usemulti-tasklearning(MTL)totrainaunifiedmodelonpost-click
+datatoestimatetheconversionrate(CVR)forthesediversetargets. Keywords
+Inpractice,CVRpredictionoftenencountersmissingconversion OnlineAdvertising,CVRPrediction,Multi-taskLearning,
+dataasmanyadvertiserssubmitonlyasubsetofuserconversion
+ACMReferenceFormat: actionsduetoprivacyorotherconstraints,makingthelabelsof
+QinglinJia,ZhaochengDu,ChuhanWu,HuifengGuo,RuimingTang,Shut-
+multi-taskdataincomplete.Ifthemodelistrainedonallavailable
+ingShi,andMuyuZhang.2018.NoOneLeftBehind:HowtoExploitthe
+sampleswhereadvertiserssubmituserconversionactions,itmay
+IncompleteandSkewedMulti-LabelDataforConversionRatePrediction.
+strugglewhendeployedtoserveasubsetofadvertiserstargeting
+InProceedingsofMakesuretoenterthecorrectconferencetitlefromyour
+specificconversionactions,asthetraininganddeploymentdata rightsconfirmationemai(Conferenceacronym?XX).ACM,NewYork,NY,
+distributionsaremismatched.WhileconsiderableMTLeffortshave USA,9pages.https://doi.org/XXXXXXX.XXXXXXX
+beenmade,along-standingchallengeishowtoeffectivelytraina
+unifiedmodelwiththeincompleteandskewedmulti
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Jiaetal.
+Customer Acquisition Goals advertisers.Usingthesemasks,themodelidentifiesbothnegative
+andunlabeledsamples,andwetraintheMTLmodelforeachtask
+Click Activation ?? Registration Payment withbinarycross-entropyloss(BCE),consideringonlypositiveand
+negativesampleswhileexcludingunlabeledsamples.However,this
+approachmaystillencounternoiseduetodataskew.Specifically,
+foreachconversiontarget,themodelistrainedonallavailabledata
+Advertisers ?? fromadvertiserstargetingthatconversion,aswellasfromother
+advertisers.Whendeployed,themodelservesadvertiserswhoare
+specificallytargetingthetask.Duetothemismatchbetweentrain-
+(Advertisers? goal) Data submitted to the ad platform
+inganddeploymentdata,whichviolatestheindependentandiden-
+(Related to advertisers? goal) Data submitted to the ad platform
+ticallydistributed(i.i.d.)assumption?akeyprinciplethatassumes
+Figure1:Advertisershavediversecustomeracquisitiongoals. trainingandtestdatacomefromthesamedistributionandare
+Each advertiser submits a specific user conversion action independentlysampled?thiscanintroducebiasintothemodel?s
+thatcorrespondtothecustomeracquisitiongoal,andmay predictions.Toalleviatethismismatch,weproposeahierarchical
+submitssomeotheruserconversionactions. knowledgeextractionmechanism(HKE)tomodelthedistribution
+discrepancywithinthetargettasktower.Inthisapproach,samples
+requiressignificantmanpowerandcomputingresources,making fromadvertiserstargetingthattaskandsamplesfromotheradver-
+thisapproachneitherscalablenorefficient.Toaddressthesechal- tisersaremodeledusingdifferentparameters,enablingthemodel
+lenges,multi-tasklearning(MTL)hasemergedasapopularsolution tobetteradapttothedeploymentscenario.Tomaximizethevalue
+inbothindustryandacademia[6,17,36,40].Thesewidely-used oftheunlabe
+
+=== FILE: [字节]RelativeAdvantage-WatchTime去偏.pdf ===
+Relative Advantage Debiasing for Watch-Time Prediction in Short-Video
+Recommendation
+EmilyLiu,KuanHan*,MinfengZhan,BochengZhao,GuanyuMu,YangSong
+ByteDanceInc.
+{emily.zfliu,kuan.han,zhanminfeng,zhaobocheng,muzhuoyu}@bytedance.com,ys@sonyis.me
+Abstract (Wangetal.2021b).
+Watchtimeiswidelyusedasaproxyforusersatisfactionin
+Prior work has primarily targeted duration bias by
+videorecommendationplatforms.However,rawwatchtimes
+partitioning watch-time into length-based buckets and
+are influenced by confounding factors such as video dura-
+applying transformations such as quantile normalization tion, popularity, and individual user behaviors, potentially
+(Zhan et al. 2022), residual-gain adjustment (Zheng et al.
+distorting preference signals and resulting in biased recom-
+mendation models. We propose a novel relative advantage 2022; Tang et al. 2023), and counterfactual or nonlinear
+debiasingframeworkthatcorrectswatchtimebycomparing mappings (Zhao et al. 2024). While these techniques
+it to empirically derived reference distributions conditioned effectively mitigate video-length distortions, they offer
+on user and item groups. This approach yields a quantile- limitedprotectionagainstotherconfounderssuchascontent
+based preference signal and introduces a two-stage archi- popularity or variations in user engagement patterns. More
+tecture that explicitly separates distribution estimation from recent approaches model the full conditional watch-time
+preference learning. Additionally, we present distributional
+distribution by conditioning on each user?video pair to
+embeddingstoefficientlyparameterizewatch-timequantiles
+address variability in watch-time estimation (Lin et al.
+without requiring online sampling or storage of historical
+2025a),andmayfurtherincorporateadditionalcontextsuch
+data
+and live A/B tests demonstrate significant improvements providing a more comprehensive characterization of out-
+in recommendation accuracy and robustness compared to comedistributionsthansummarystatisticssuchasthecon-
+existingbaselines. ditional mean, especially in non-Gaussian or heavy-tailed
+data (Koenker and Bassett 1978; Meinshausen 2006; An-
+Themajorcontributionsofthisworkare: grist, Chernozhukov, and Fernandez-Val 2004). This tech-
+niquehasbeeneffectivelyincorporatedintomachinelearn-
+? Anovelrelativeadvantagedebiasingframeworkforim-
+ingmodels,includingneuralnetworks(Padilla,Tansey,and
+plicit watch-time feedback, correcting both item- and
+Chen 2022) and random forests (Meinshausen 2006), to
+user-levelconfoundersbeyondsimpledurationbias.
+yield uncertainty estimates and enhance robustness. In the
+? Atwo-phasearchitecturethatexplicitlydecouplesdistri-
+context of video recommendation, D2Q (Zhan et al. 2022)
+bution estimation from preference modeling, enhancing
+was among the first to leverage quantile regression within
+trainingstabilityandmodelinterpretability.
+duration buckets to correct for duration bias in watch-time
+? A distributional embedding method to parameterize prediction. Conditional Quantile Estimation (CQE) (Lin
+watch-time quantiles directly, eliminating the need for et al. 2025a) extends this approach by predicting multiple
+additionalonlineindexingorhistoricaldatastorage. watch-time quantiles per user?video tuple, enabling more
+? Comprehensive offline and online evaluations demon- flexible and context-aware modeling. AlignPxtr (Lin et al.
+strating significant improvements in recommendation 2025b) further extends this paradigm by aligning predicted
+accuracy, robustness, and fairness over state-of-the-art quantiles across various bias conditions (such as dur
+
+=== FILE: [小红书]EGMN-指数高斯混合分布WTP.pdf ===
+Multi-Granularity Distribution Modeling for Video Watch Time
+Prediction via Exponential-Gaussian Mixture Network
+XuZhao RuiBoMa JiaqiChen
+Xiaohongshu Xiaohongshu Xiaohongshu
+Beijing,China Beijing,China Beijing,China
+zhaoxu2@xiaohongshu.com maruibo@xiaohongshu.com chenjiaqi3@xiaohongshu.com
+WeiqiZhao PingYang YaoHu?
+Xiaohongshu Xiaohongshu Xiaohongshu
+Beijing,China Beijing,China Beijing,China
+zhanganhao@xiaohongshu.com yechen1@xiaohongshu.com xiahou@xiaohongshu.com
+Abstract ACMReferenceFormat:
+Accuratewatchtimepredictioniscrucialforenhancinguserengage- XuZhao,RuiBoMa,JiaqiChen,WeiqiZhao,PingYang,andYaoHu.2025.
+Multi-GranularityDistributionModelingforVideoWatchTimePrediction
+mentinstreamingshort-videoplatforms,althoughitischallenged
+viaExponential-GaussianMixtureNetwork.InProceedingsoftheNineteenth
+bycomplexdistributioncharacteristicsacrossmulti-granularity
+ACMConferenceonRecommenderSystems(RecSys?25),September22?26,
+levels.Throughsystematicanalysisofreal-worldindustrialdata,
+2025,Prague,CzechRepublic.ACM,NewYork,NY,USA,10pages.https:
+weuncovertwocriticalchallengesinwatchtimepredictionfrom //doi.org/10.1145/3705328.3748080
+adistributionaspect:(1) coarse-grainedskewnessinducedbya
+significantconcentrationofquick-skips1,(2)fine-graineddiversity
+1 INTRODUCTION
+arisingfromvarioususer-videointeractionpatterns.Consequently,
+Short-videoplatformssuchasTikTokandKuaiShouhaveexpe-
+weassumethatthewatchtimefollowstheExponential-Gaussian
+riencedasignificantsurgeinpopularityoverrecentyears[4,29,
+Mixture(EGM)distribution,wheretheexponentialandGaussian
+32,42].Theseservicestypicallyemployacontinuousswipe-based
+componentsrespectivelycharacterizetheskewnessanddiversity.
+streamingplaypatternwithouttheneedtoclickthroughmultiple
+Accordingly,anExponential-GaussianMixtureNetwork(EGMN)
+candidatesex
+RecSys?25,September22?26,2025,Prague,CzechRepublic XuZhaoetal.
+Picky
+Movie Compilation
+Beauty
+?Accepting
+Cooking
+Figure1:Investigationofwatchtimedistributionfollowingthecoarse-to-fineparadigminourrealindustrialscenario.
+picky,quicklyswipingpastvideosuntilfindingoneofinterest, weassumethatshort-videowatchtimeisgovernedbyalatentmix-
+resultinginahigherskewnessoftheirwatchtimedistribution. turemodel,formallydefinedastheExponential-GaussianMixture
+Conversely,someusersaremoreaccepting,tendingtowatch distribution(EGMdistribution),wheretheexponentialcomponent
+eachsystem-recommendedvideowithgreaterpatience,leading addressescoarse-graineddistributionskewnessandtheGaussian
+toalowerskewness. componentsadaptivelycapturefine-graineddistributiondiversity.
+? SpecificVideoLevel:Thewatchtimedistributionofdifferent ToestimatetheparametersofEGMdistribution,weproposethe
+videosdemonstratesamultimodalphenomenon,andthediffer-
+correspondingExponential-GaussianMixtureNetwork(EGMN)
+encesbetweenvideosareevenmorepronounced.Figure1(c)pro- modelusinganeuralnetworkarchitecture.Initially,wegeneratea
+videsthreerepresentativeexamples.Thecookingvideoexhibits hiddenrepresentationsharedacrossalldistributioncomponents.
+abimodaldistribution:disinterestedusersexitearly,whereasen- Subsequently,theparametersofeachdistributioncomponentare
+gagedviewerscompletethecontent.Thebeautyvideo?sengage- estimatedbasedonthehiddenrepresentation,andagatednetwork
+mentdrivesnotonlypartial/fullviewsbutalsonotablereplays, isappliedtoperformtheweightedmixingofmultipledistributions.
+yieldingatrimodalpattern.Incontrast,themoviecompilation?s A combination of loss functions is used to optimize our model,
+segmentedstructurefeaturescommonexitpointsatscenetran- eachaddressingdifferentaspectsofthepredictiontask.Ultimately,
+sitions,ultimate
+
+=== FILE: [快手]GenerativeRegression-生成式WTP.pdf ===
+Generative Regression Based Watch Time Prediction for
+Short-Video Recommendation
+HongxuMa? KaiTian? TaoZhang
+FudanUniversity KuaiShouTechnology KuaiShouTechnology
+Shanghai,China Beijing,China Beijing,China
+hxma24@m.fudan.edu.cn tiank311@gmail.com zhangtao08@kuaishou.com
+XuefengZhang HanZhou ChunjieChen
+KuaiShouTechnology ShanghaiUniversityofFinanceand KuaiShouTechnology
+Beijing,China Economics Beijing,China
+zhangxuefeng06@kuaishou.com Shanghai,China chencj517@gmail.com
+zhouhan@stu.sufe.edu.cn
+HanLi JihongGuan ShuigengZhou?
+KuaiShouTechnology TongjiUniversity FudanUniversity
+Beijing,China Shanghai,China Shanghai,China
+lihan08@kuaishou.com jhguan@tongji.edu.cn sgzhou@fudan.edu.cn
+ABSTRACT curriculumlearningwithembeddingmixupstrategythatgradually
+Watchtimeprediction(WTP)hasemergedasapivotaltaskinshort transitionsfromguidedtofree-generationmodes.
+videorecommendationsystems,designedtoquantifyuserengage- Weevaluateourmethodagainststate-of-the-artapproacheson
+mentthroughcontinuousinteractionmodeling.Predictingusers? twopublicdatasetsandoneindustrialdataset.Wealsoperform
+watchtimesonvideosoftenencountersfundamentalchallenges,in- onlineA/BtestingontheKuaishouApptoconfirmthereal-world
+cludingwidevaluerangesandimbalanceddatadistributions,which effectiveness.TheresultsconclusivelyshowthatGRoutperforms
+canleadtosignificantestimationbiaswhendirectlyapplyingre- existingtechniquessignificantly.Furthermore,wesuccessfullyap-
+gressiontechniques.Recentstudieshaveattemptedtoaddressthese plyGRtoLifetimeValue(LTV)prediction,achieving17.66%MAE
+issuesbyconvertingthecontinuouswatchtimeestimationintoan improvementoverexistingmethods.TheseresultsvalidateGRas
+ordinalregressiontask.Whilethesemethodsdemonstratepartial ageneralizablesolutionforcontinuousvaluepredictiontasksin
+effectiveness,theyexhibit
+Conferenceacronym?XX,June03?05,2018,Woodstock,NHYongxuMa,KaiTian,TaoZhang,XuefengZhang,HanZhou,ChunjieChen,HanLi,JihongGuan,andShuigengZhou
+?
+hidden
+? ? ?
+0 t 1 t 2 t 3 ? t n-1 t n ? ? ? <SOS>
+(a) Ordinal regression paradigm (CREAD) (b) Ordinal regression paradigm (TPM) (c) Our generative regression paradigm (GR)
+Figure1:PredictiveparadigmcomparisonamongordinalregressionmethodsCREAD(a)andTPM(b),andourgenerative
+regression(c).Redlinesindicatethediscretizationstructure.
+andexperience[5,37,40,41].Continuousvideowatchingmeans ofeachtimestepservesasinputforthenextone,therebyconstitut-
+users?immersionandenjoymentoftheplatform,enhancingthe ingaconditionalandsequentialmodelingprocess.Theobjective
+probabilityoffurtheruserretentionandconversion.Consequently, istopredictasequenceoftimeslots,whosesumconstitutesthe
+accuratewatchtimeestimationenablesplatformstorecommend continuousregressiontarget.Thisgenerativeregressionparadigm
+videosprolongingusers?viewing,whichimpactskeybusinessmet- notonlyingeniouslyinheritstheadvantageofpreviousordinal
+ricssuchasDailyActiveUsers(DAU)anddrivesrevenuegrowth. regressionmethods[10,21,23,31]bydecomposingtheregression
+Incontrasttolimitedanddiscreteactionssuchasliking,fol- taskintomulti-classificationsubtaskstosimplifythepredictionpro-
+lowing,andsharing,watchtimegenerallyexhibitsawiderange cess,butalsoleveragesdependenciesbetweenstepstoaccurately
+andlong-taileddistribution,makingitfundamentallyaregression andprogressivelyapproximatethetotalwatchtime.
+problem for prediction. Some methods [33, 42?45, 47] optimize Ontheotherhand,unlikeordinalregressionmethods[23,31]
+watchtimepredictionfromadebiasingperspectivebuthavenot thatrestrictoutputstobinaryclassificationwithinfixedtimein-
+yetadequatelyaddressedthecorechallengesofregression.Some tervals,ourGRmodelof
+
+=== FILE: [快手]INFNet-特征交叉-聚合广播机制.pdf ===
+Aggregate and Broadcast: Scalable and Efficient Feature
+Interaction for Recommender Systems
+KaiyuanLi YongxiangTang WenzhengShu
+KuaishouTechnology,Beijing,China KuaishouTechnology,Beijing,China KuaishouTechnology,Beijing,China
+likaiyuan03@kuaishou.com tangyongxiang@kuaishou.com shuwenzheng@kuaishou.com
+YanxiangZeng ChaoWang YanhuaCheng
+KuaishouTechnology,Beijing,China KuaishouTechnology,Beijing,China KuaishouTechnology,Beijing,China
+zengyanxiang@kuaishou.com wangchao32@kuaishou.com chengyanhua@kuaishou.com
+XialongLiu PengJiang
+KuaishouTechnology,Beijing,China KuaishouTechnology,Beijing,China
+liuxialong2007@sina.com jp2006@139.com
+Abstract ACMReferenceFormat:
+Featureinteractionisacoreingredientinrankingmodelsforlarge- KaiyuanLi,YongxiangTang,WenzhengShu,YanxiangZeng,ChaoWang,
+YanhuaCheng,XialongLiu,andPengJiang.2018.AggregateandBroadcast:
+scale recommender systems, yet making it both expressive and
+ScalableandEfficientFeatureInteractionforRecommenderSystems.In
+efficientlyscalableremainschallenging.Exhaustivepairwiseinter-
+ProceedingsofMakesuretoenterthecorrectconferencetitlefromyourrights
+actionispowerfulbutincursquadraticcomplexityinthenumberof
+confirmationemail(Conferenceacronym?XX).ACM,NewYork,NY,USA,
+tokens/features,whilemanyefficientalternativesrelyonrestrictive
+11pages.https://doi.org/XXXXXXX.XXXXXXX
+structuresthatlimitinformationexchange.Wefurtheridentifytwo
+commonbottlenecksinpractice:(1)earlyaggregationofbehavior
+1 Introduction
+sequencescompressesfine-grainedsignals,makingitdifficultfor
+deeperlayerstoreuseitem-leveldetails;and(2)latefusioninjects Featureinteractionservesasthebackboneofmodernrankingmod-
+tasksignalsonlyattheend,preventingtaskobjectivesfromdirectly elsinlarge-scalerecommendersystems[7,13,22,27,37,38],espe-
+guidingtheinteractionprocess. ciallyincont
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY KaiyuanLietal.
+(a) All-to-AllInteraction (e.g. HSTU) (b) Efficient Interaction (e.g. RankMixer) (c) Aggregate and Broadcast interaction (Ours)
+Task
+Heads
+Late Fusion
+Broadcast from Hubs
+?L
+?L ?L Hub Tokens residual
+Early Aggregation Aggregate to Hubs
+Categorical Sequence Task Categorical Sequence Categorical Sequence Task
+Features Features Identifiers Features Features Features Features Identifiers
+Highest capacity; Costly for large feature sets Extremely cheap; limited informationexchange Lightweight; fine-grained signal propagation
+Figure1:ComparisonofFeatureInteractionParadigmswhenstackingLlayers.(a)All-to-AllInteraction(e.g.,HSTU)enables
+exhaustive connectivity but suffers from quadratic complexity. (b) Efficient Interaction (e.g., RankMixer) relies on Early
+AggregationtocompresssequencesandLateTaskFusion,whichactsasabottleneckforinformationflow.(c)Aggregate-and-
+BroadcastInteraction(Ours):INFNetutilizesanAggregate-and-Broadcastmechanismmediatedbyhubtokens.Itmaintainsa
+width-preservingarchitecturewithlinearcomplexity,ensuringeffectivesignalpropagationandtask-guidedinteraction.
+Whiletheselightweightdesignsexcelinefficiencyandpractical INFNetexplicitlyorganizesfeaturesintothreedistinctgroups:
+scalability,scalingthemodeldoesnotalwaystranslateintostronger categoricalfeatures,behaviorsequences,andtaskidentifiers.Specif-
+interactioncapacity,partlyduetostructuralchoicesthatrestrict ically,wetreateachcategoricalfeatureasacategoricaltoken,every
+howinformationispreservedandexchangedduringinteraction. individualiteminbehaviorhistoryasasequencetoken,andeach
+From an information-flow perspective, two commonly adopted targetobjectiveasatasktoken.Theseuncompressedtokensare
+designpatternswarrantarethinking. maintainedinawidth-preservi
+
+=== FILE: [快手]UMRE-单调排序融合.pdf ===
+UMRE: A Unified Monotonic Transformation for Ranking Ensemble in
+Recommender Systems
+ZhengruiXu? ZheYang? ZhengxiaoGuo
+BeijingJiaotongUniversity KuaishouTechnology KuaishouTechnology
+Beijing,China Beijing,China Beijing,China
+zrxu23@bjtu.edu.cn yangzhe03@kuaishou.com guozhengxiao@kuaishou.com
+ShukaiLiu LuochengLin XiaoyanLiu
+KuaishouTechnology KuaishouTechnology KuaishouTechnology
+Beijing,China Beijing,China Beijing,China
+shukailiu89@gmail.com 21210180058@m.fudan.edu.cn liuxiaoyan18@mails.ucas.ac.cn
+YongqiLiu* HanLi
+KuaishouTechnology KuaishouTechnology
+Beijing,China Beijing,China
+liuyongqi@kuaishou.com lihan08@kuaishou.com
+Abstract videoplatforms,usersmayclick,like,share,orfollowcon-
+tent. Modeling such diverse user behaviors is essential for
+Industrialrecommendersystemscommonlyrelyonensemble improvingrecommendationqualityandusersatisfaction.
+sorting(ES)tocombinepredictionsfrommultiplebehavioral
+objectives. Traditionally, this process depends on manually
+designed nonlinear transformations (e.g., polynomial or ex-
+ponential functions) and hand-tuned fusion weights to bal-
+ance competing goals?an approach that is labor-intensive
+andfrequentlysuboptimalinachievingParetoefficiency.In
+thispaper,weproposeanovelUnifiedMonotonicRanking
+Ensemble (UMRE) framework to address the limitations
+oftraditionalmethodsinensemblesorting.UMREreplaces
+handcrafted transformations with Unconstrained Monotonic
+Neural Networks (UMNN), which learn expressive strictly
+monotonicfunctionsthroughtheintegrationofpositiveneu-
+ral integrals. Subsequently, a lightweight ranking model is
+employed to fuse the prediction scores, assigning personal-
+ized weights to each prediction objective. To balance com-
+peting goals, we further introduce a Pareto optimality strat- Figure1:Funnel-shapedarchitectureforreco
+Table1:Typicalfusionformulasinexistingresearch. weightsduringtrainingbasedonchangesinevaluationmet-
+rics,achievingbettermulti-objectivetrade-offs.Allmodules
+aretrainedjointlytomaximizeoverallperformanceandper-
+Index Type Formula
+sonalization.Ourcontributionsaresummarizedasfollows:
+1 Additive s i = (cid:80)K k=1 w k (? k p ki +b k )?k 1. WeproposetheUMREmodel,anovelend-to-endranked
+ensemblemodelthatpersonalisesthefusionofmultiple
+2 Multiplicative s
+i
+= (cid:81)K
+k=1
+((?
+k
+p
+ki
++b
+k
+)?k)wk
+taskpredictions.
+2. We have introduced the pxtrs monotonic transformation
+basedonUMNN,whichpreservesitsrelativeorderwhile
+interestinanitemisrarelycapturedbyasinglepxtr.Toad- reshapingthepxtrdistributionandenablinguser-specific
+dressthis,arankingensembleframeworkisusedtocombine scaling.
+multiplepxtrsintoasingleensemblescorethatreflectsover- 3. WedesignaPareto-optimaloptimizationstrategy,which
+alluserpreference.Thisrankingensembleprocesstypically dynamically adjusts multi-task weights during training,
+includestwosteps:pxtrtransformation,whichreshapesthe eliminatingmanualtuningandfacilitatingbalancedopti-
+distribution of pxtrs (e.g., using scaling factors to enhance mization.
+scoreseparability),andpxtrfusion,whichaggregatesthem 4. Ourmethodwasvalidatedintwopublicrecommendation
+intoafinalrankingscore. datasetsandonlineA/Btesting.UMREachievesoptimal
+Inpractice,mostsystemsrelyonpredefinedfusionrules, performanceonalltaskscomparedtootherbaselinesand
+such as weighted sums or products. These methods are ef- hasachievedsignificantbenefitsononlineplatforms.
+ficientandeasytodeploy,allowingforquickonlineadjust-
+ments without retraining. However, they require extensive RelatedWork
+manualtuning,especiallywhenmanybehavioralsignalsare
+Multi-TaskLearning
+involved.Moreover,staticweightsfailtocaptureindivi
+
+=== FILE: [腾讯]Crocodile-多域Embedding解耦.pdf ===
+Crocodile: Cross Experts Covariance for Disentangled Learning
+in Multi-Domain Recommendation
+ZhutianLin1,JunweiPan2,HaibinYu2,XiXiao1*,XimeiWang2
+ZhixiangFeng2,ShifengWen2,ShudongHuang2,DapengLiu2,LeiXiao2
+1ShenzhenInternationalGraduateSchool,TsinghuaUniversity 2TencentInc.
+linzt22@mails.tsinghua.edu.cn,jonaspan@tencent.com
+ABSTRACT
+Multi-domainlearning(MDL)hasbecomeaprominenttopicin
+enhancingthequalityofpersonalizedservices.It?scriticaltolearn 6
+commonalitiesbetweendomainsandpreservethedistinctchar-
+acteristicsofeachdomain.However,thisleadstoachallenging 4
+dilemma in MDL. On the one hand, a model needs to leverage
+domain-aware modules such as experts or embeddings to pre-
+2
+serveeachdomain?sdistinctiveness.Ontheotherhand,real-world
+datasets often exhibit long-tailed distributions across domains, 0.00 0.25 0.50 0.75 1.00
+where some domains may lack sufficient samples to effectively Diversity Index
+traintheirspecificmodules.Unfortunately,nearlyallexistingwork
+fallsshortofresolvingthisdilemma.Tothisend,weproposeanovel
+Cross-expertsCovarianceLossforDisentangledLearningmodel
+(Crocodile),whichemploysmultipleembeddingtablestomakethe
+modeldomain-awareattheembeddingswhichconsistmostparam-
+etersinthemodel,andacovariancelossupontheseembeddings
+todisentanglethem,enablingthemodeltocapturediverseuser
+interestsamongdomains.Empiricalanalysisdemonstratesthatour
+methodsuccessfullyaddressesbothchallengesandoutperforms
+allstate-of-the-artmethodsonpublicdatasets.DuringonlineA/B
+testinginTencent?sadvertisingplatform,Crocodileachieves0.72%
+CTRliftand0.73%GMVliftonaprimaryadvertisingscenario.
+KEYWORDS
+Multi-domain Learning; Disentangled Representation Learning;
+Dimensionalcollapse
+ACMReferenceFormat:
+ZhutianLin1,JunweiPan2,HaibinYu2,XiXiao1*,XimeiWang2,Zhixi-
+angFeng2,ShifengWen2,ShudongHuang
+Conferenceacronym?XX,June03?05,2018,Woodstock,NY Z.LinandJ.Panet.al.
+Followingtheseworks,wetryincorporatingSharedandDomain- 2.1 PreservingDistinctiveness
+specificEMbeddings(SDEM)inmulti-domainlearning.However, Intuitively,theabilitytocapturevarioususerinterestsacrossdo-
+thesemodelsarestillnotperformingwell.Aftercarefulanalysis, mainscanbedirectlycharacterizedbythediversityofrepresen-
+wefoundthattheembeddingsareinsufficientlylearned,especially tations.Whenfacingconflictpreferenceacrossdomains,asetof
+forthosesmalldomains(refertoFinding2inSec.2.2).Thesesmall diverserepresentationsisenabledtoencodebothprefer/non-prefer
+domainshavemuchfewertrainingsamples,makingitchallenging semanticsandthusprovidedistinctvectorstotowersofthosecon-
+tolearnindependentembeddingtablesforthem. flictdomains.Tothisend,weproposeanovelDiversityIndex(DI)
+Inthispaper,weproposeanovelDiverseMulti-Embeddings metrictoquantifythediversityamongtheoutputsofexperts.
+paradigm,whichadoptsmultiplesharedembeddingswithanovel Weselectasubsetofsampleswherethereisadiverseinterest
+disentanglementloss.Everyembeddingtableissharedandhence acrossdomains,quantifiedbytheoutputnormofdomain-specific
+optimizedbyalldomains,overcomingtheabove-mentionedchal- experts.Wedenotethesetofsamplessatisfyingsuchconditionsas
+lengeofembeddinginsufficientlearning,whilethedisentanglement D (?,?) .Formally,
+losspromotesthediversityoftheseembeddingstopreservethe
+u U n p d o e n rl t y h i e n s g e c m h u ar lt a i c p t l e e ri d s i t s i e c n s t o a f ng al l l ed do e m m a b i e n d s d , i a n s gs s , h a ow n n ov i e n l F P i r g io . r 1( I a n ) - . D (?,?) ={?|??? ? SD (? ?) ?? ? ???? S ? D (? ?) ?? ?}, (1)
+where? and? aretwospecifiednormthresholds.
+formedelement-wiseGating(PeG)mechanismwasproposedto ? ?
+Then,forthosemodelswher
+
+=== FILE: [腾讯]HTLNet-混合目标精排.pdf ===
+Touch the Core: Exploring Task Dependence Among Hybrid
+Targets for Recommendation
+XingTang? YangQiao? FuyuanLyu??
+FiT,Tencent FiT,Tencent McGillUniversity&MILA
+Shenzhen,China Shenzhen,China Montreal,Canada
+xing.tang@hotmail.com sunnyqiao@tencent.com fuyuan.lyu@mail.mcgill.ca
+DugangLiu? XiuqiangHe?
+GuangdongLaboratoryofArtificial FiT,Tencent
+IntelligenceandDigitalEconomy(SZ) Shenzhen,China
+Shenzhen,China xiuqianghe@tencent.com
+dugang.ldg@gmail.com
+ABSTRACT CCSCONCEPTS
+Asuserbehaviorsbecomecomplicatedonbusinessplatforms,on- ?Informationsystems?Recommendersystems.
+linerecommendationsfocusmoreonhowtotouchthecoreconver-
+sions,whicharehighlyrelatedtotheinterestsofplatforms.These KEYWORDS
+coreconversionsareusuallycontinuoustargets,suchaswatchtime, Multi-taskLearning,TaskDependence,HybridTargets,Recommen-
+revenue,andsoon,whosepredictionscanbeenhancedbyprevious dation
+discreteconversionactions.Therefore,multi-tasklearning(MTL)
+canbeadoptedastheparadigmtolearnthesehybridtargets.How- ACMReferenceFormat:
+XingTang,YangQiao,FuyuanLyu,DugangLiu,andXiuqiangHe.2024.
+ever,existingworksmainlyemphasizeinvestigatingthesequential
+TouchtheCore:ExploringTaskDependenceAmongHybridTargetsfor
+dependenceamongdiscreteconversionactions,whichneglectsthe
+Recommendation.In18thACMConferenceonRecommenderSystems(RecSys
+complexityofdependencebetweendiscreteconversionsandthe
+?24),October14?18,2024,Bari,Italy.ACM,NewYork,NY,USA,13pages.
+finalcontinuousconversion.Moreover,simultaneouslyoptimizing
+https://doi.org/10.1145/3640457.3688101
+hybridtaskswithstrongertaskdependencewillsufferfromvolatile
+issueswherethecoreregressiontaskmighthavealargerinfluence
+1 INTRODUCTION
+onothertasks.Inthispaper,westudytheMTLproblemwithhybrid
+Recommendersystems(RS)haveplayedacrucialroleinonline
+targetsforthefirsttimeandproposethemo
+RecSys?24,October14?18,2024,Bari,Italy XingTang,etal.
+! ! ! " ? ! #$! ! #
+MTL Networks
+Inputs
+exposure click purchase amount
+view watch time
+? ?
+learningparadigmasSDMTL[17,24,27,31,37].Assumingallthe
+targetsarediscrete,somespecificdesignedarchitecturesandlosses
+areproposed.However,theseworksneglectthecomplexityofthe
+dependence between the classification and regression tasks. As
+SDMTLassumes?? ? ??? ??1 = ?(? ? = 0,? ??1 = 1),implyingthe
+differenceofpredictionscoresbetweenadjacenttasks(??1,?)is
+theprobabilityofthetask? nothappeningwhilethetask? ?1
+isobserved.However,theequationcannolongerholdwhenthe
+predictioniscontinuoussincewecannotconcludethatdifferent
+continuousvaluesleadtothesameprobability.Besides,someworks
+focusonoptimizationstrategiestoenhanceperformance.Gradients
+betweentasksshouldbehandledtoavoidtraininginstabilityand
+performancedeterioration[4,8,21,35].Thesemethodshaveno
+specialpreferenceforhybridtargetlearning,whichshouldseri-
+ouslyconsiderthefactthatregressiontasksmayhaveadominant
+influenceonthenetworkgradients.
+exposure click
+Inthispaper,weaddressthehybridtargetslearningproblemby
+proposingaHybridTargetsLearningNet(HTLNet).Therearetwo
+mainchallengesidentifiedforourHTLNet.Thefirstchallengeis
+exposure click buying capital howtoexplorethedependenceamonghybridtargets.Wetackle
+thischallengebyintroducinglabelembeddingandinformation
+Figure1:Illustrationofhybridtargetlearningparadigmin
+fusionunitsinourmodel.Thelabelembeddingunitenablesthe
+variousbusinessplatforms.Theredonedenotescoretargets.
+adjacenttaskstotransferthepredictioninformationfollowingtask
+dependence,andtheinformationfusionunitensurestheinforma-
+dependentonthetaskofwhethertheuserviewit,whichsequen- tion is adaptively transferred. Therefore, HTLNet explores task
+tiallydependsonwhethertheuserclick it.Thisp
